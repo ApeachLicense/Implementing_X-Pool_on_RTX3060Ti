@@ -14,6 +14,7 @@ from modules.basic_utils import load_json
 from torch.utils.data import Dataset
 from config.base_config import Config
 from datasets.video_capture import VideoCapture
+from datasets import fourth_pilot
 
 
 class MSRVTTDataset(Dataset):
@@ -30,6 +31,9 @@ class MSRVTTDataset(Dataset):
         self.split_type = split_type
         db_file = 'data/MSRVTT/MSRVTT_data.json'
         test_csv = 'data/MSRVTT/MSRVTT_JSFUSION_test.csv'
+        pilot = config.msrvtt_train_file in (fourth_pilot.RANDOM, fourth_pilot.PAIRED)
+        if pilot:
+            test_csv = fourth_pilot.SPLIT_DIR / 'validation.csv'
 
         if config.msrvtt_train_file == '7k':
             train_csv = 'data/MSRVTT/MSRVTT_train.7k.csv'
@@ -38,8 +42,11 @@ class MSRVTTDataset(Dataset):
 
         self.db = load_json(db_file)
         if split_type == 'train':
-            train_df = pd.read_csv(train_csv)
-            self.train_vids = train_df['video_id'].unique()
+            if pilot:
+                self.train_vids = (fourth_pilot.SPLIT_DIR / 'train_video_ids.txt').read_text().splitlines()
+            else:
+                train_df = pd.read_csv(train_csv)
+                self.train_vids = train_df['video_id'].unique()
             self._compute_vid2caption()
             self._construct_all_train_pairs()
         else:

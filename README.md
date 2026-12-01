@@ -2,6 +2,39 @@
 
 RTX 3060 Ti 8GiB에서 X-Pool의 공식 평가 재현, 시간 제한 학습과 재개, GradCache 배치 32 학습을 검증한 실험 저장소입니다.
 
+## Fourth pilot
+
+같은 영상의 서로 다른 캡션을 함께 배치하는 후속 파일럿이다. seed 24의 A(무작위 CLIP), B(캡션 쌍 CLIP), C(캡션 쌍 SupCon)를 동일한 내부 검증 질의로 비교한다. 배치 구성과 본 학습 진입 기준은 [TODO](TODO.md)에 기록했다.
+
+저장소 루트의 PowerShell에서 다음 명령으로 배치 통계를 재현한다. `audit`는 영상 디코딩과 모델 로딩 없이 실제 데이터 로더에서 노출·순서 해시 및 중복 횟수를 출력한다. 이 PC에서는 형제 폴더 `xpool`의 가상환경과 로컬 영상·CLIP 가중치를 사용한다.
+
+```powershell
+$py = '..\xpool\.venv\Scripts\python.exe'
+& $py fourth_pilot.py audit
+& $py -m unittest discover -s tests -v
+```
+
+GPU 실행 단계에서는 먼저 아래 smoke를 단독 실행한다. 종료 코드 0, 프로필의 10 updates와 유한한 loss, 재계산 검사 통과, VRAM, checkpoint를 확인한다. Smoke는 별도 출력 폴더를 사용한다.
+
+```powershell
+& $py fourth_pilot.py smoke --arm C
+```
+
+이후 A, B, C 순으로 학습한다. 조건별 1,000 updates가 완료되면 내부 검증 1,000개 질의를 배치 4로 평가한다. 제한된 세션에서는 예를 들어 `train --arm A --hours 0.5`로 시간을 지정한다. 같은 조건의 train 명령을 다시 실행하면 해당 checkpoint에서 재개한다.
+
+```powershell
+foreach ($arm in 'A', 'B', 'C') {
+    & $py fourth_pilot.py train --arm $arm
+    if ($LASTEXITCODE -ne 0) { break }
+    & $py fourth_pilot.py eval --arm $arm
+    if ($LASTEXITCODE -ne 0) { break }
+}
+```
+
+출력은 `outputs/fourth_{A,B,C}_s24/`에 조건별로 저장한다. `monitor_report.json`에 장치 VRAM과 시간, `training_steps.csv`와 세션별 CSV에 loss·LR·중복 여부, `internal_eval.log`에 최종 R@1/5/10이 남는다. 완료한 평가 명령을 다시 호출하면 저장한 결과를 표시한다.
+
+## 기존 실험 결과
+
 **8GiB 환경의 배치 32 학습은 GradCache chunk 4를 기준으로 사용합니다.** MSR-VTT 9K의 두 seed에서 각각 5 epochs를 완료했고, 업데이트 수와 학습률을 맞춘 누적-32 대비 1K-A R@1이 평균 **2.2%p** 높았습니다. [GradCache 비교 결과](https://github.com/ApeachLicense/X_Pool_Experiment/blob/second-experiment/from_now_on_report.md)
 
 **공식 체크포인트의 Recall@1 46.9%를 재현했고, 배치 4로 총 225,000 step의 학습 스케줄을 완료했습니다. 직접 학습한 최종 모델의 Recall@1은 39.9%입니다.** 두 결과는 학습 조건이 다르므로 구분해서 사용해야 합니다.

@@ -6,6 +6,7 @@ from datasets.lsmdc_dataset import LSMDCDataset
 from torch.utils.data import DataLoader
 import torch
 from datasets.resumable import ResumableBatchSampler, SeededDataset
+from datasets import fourth_pilot
 
 class DataFactory:
 
@@ -18,6 +19,18 @@ class DataFactory:
         if config.dataset_name == "MSRVTT":
             if split_type == 'train':
                 dataset = MSRVTTDataset(config, split_type, train_img_tfms)
+                if config.msrvtt_train_file in (fourth_pilot.RANDOM, fourth_pilot.PAIRED):
+                    if (config.num_epochs, config.seed, config.batch_size) != (1, fourth_pilot.SEED, fourth_pilot.BATCH_SIZE):
+                        raise ValueError('The fourth pilot requires one pass, seed 24 and batch size 32')
+                    full_rows = dataset.all_train_pairs
+                    order = fourth_pilot.pilot_order(full_rows, config.msrvtt_train_file)
+                    # Canonical indices keep each pair's augmentation seed identical in A/B/C.
+                    selected = sorted(order)
+                    local = {original: i for i, original in enumerate(selected)}
+                    dataset.all_train_pairs = [full_rows[i] for i in selected]
+                    loader = DataFactory.training_loader(dataset, config)
+                    loader.batch_sampler.order = torch.tensor([local[i] for i in order])
+                    return loader
                 return DataFactory.training_loader(dataset, config)
             else:
                 dataset = MSRVTTDataset(config, split_type, test_img_tfms)

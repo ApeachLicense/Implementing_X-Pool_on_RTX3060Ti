@@ -25,10 +25,10 @@ def write_json(path, value):
 def training_command(name, batch_size, seconds, steps, resume=None, *,
                      videos_dir="data/MSRVTT/vids", clip_model_path=None,
                      grad_cache_chunk_size=0, accumulation_chunk_size=0,
-                     check_recompute=False, seed=24, log_step=100, loss='clip'):
+                     check_recompute=False, seed=24, log_step=100, loss='clip', pilot_split=None):
     command = [
         sys.executable, "-u", "train.py", f"--exp_name={name}",
-        f"--videos_dir={videos_dir}", "--dataset_name=MSRVTT", "--msrvtt_train_file=9k",
+        f"--videos_dir={videos_dir}", "--dataset_name=MSRVTT", f"--msrvtt_train_file={pilot_split or '9k'}",
         f"--batch_size={batch_size}", "--num_workers=2", "--huggingface", "--no_tensorboard",
         f"--grad_cache_chunk_size={grad_cache_chunk_size}",
         f"--accumulation_chunk_size={accumulation_chunk_size}", f"--eval_batch_size={min(batch_size, 4)}",
@@ -37,6 +37,8 @@ def training_command(name, batch_size, seconds, steps, resume=None, *,
         f"--log_step={log_step}", "--profile_training",
         f"--max_train_seconds={seconds}", f"--max_train_steps={steps}",
     ]
+    if pilot_split:
+        command.append('--num_epochs=1')
     if resume is not None:
         command.append(f'--resume={resume}')
     if clip_model_path is not None:
