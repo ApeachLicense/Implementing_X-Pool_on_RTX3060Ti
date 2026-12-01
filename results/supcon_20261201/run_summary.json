@@ -1,0 +1,246 @@
+{
+  "status": "finished",
+  "completed_at": "2026-12-01T21:25:44.639857+09:00",
+  "git_commit": "867f26c197a84eaef45d819d0c265a3ee3ea52b2",
+  "protocol": "protocol.json",
+  "method_paper": "https://arxiv.org/abs/2004.11362",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 3060 Ti",
+    "total_mib": 8192
+  },
+  "evaluation": {
+    "split": "MSR-VTT 1K-A",
+    "direction": "text-to-video",
+    "checkpoint_epoch": 5,
+    "batch_size": 4,
+    "evaluations_per_seed": 1
+  },
+  "runs": [
+    {
+      "seed": 24,
+      "experiment_name": "supcon32_s24",
+      "baseline": {
+        "loss": "clip",
+        "metrics": {
+          "R@1": 45.4,
+          "R@5": 72.5,
+          "R@10": 81.6,
+          "MedR": 2.0,
+          "MeanR": 14.04
+        },
+        "checkpoint_sha256": "aa341c4d7b9dbcdf19446f0f6a7a9e57b23c2332aee2e8e70f4b4b2220786697"
+      },
+      "supcon": {
+        "metrics": {
+          "R@1": 45.2,
+          "R@5": 73.0,
+          "R@10": 81.5,
+          "MedR": 2.0,
+          "MeanR": 13.957
+        },
+        "checkpoint": "outputs/supcon32_s24/checkpoint-epoch5.pth",
+        "checkpoint_sha256": "4adf14b32226869c29ed1406d5bb736bfce0328f2db5a96ee08e39565706a308",
+        "evaluation_seconds": 160.391,
+        "evaluation_log_excerpt": "seed24_evaluation.txt",
+        "original_evaluation_log_sha256": "8786a64bbb35c7a44f393a40baffd0daf851b77499eca57c3d09863ff61c68b8"
+      },
+      "recall_delta_pp": {
+        "R@1": -0.2,
+        "R@5": 0.5,
+        "R@10": -0.1
+      },
+      "training": {
+        "steps": 28125,
+        "sessions": 8,
+        "wall_time_seconds": 80617.156,
+        "peak_device_mib": 7375.0,
+        "duplicate_video_batches": 1432,
+        "matched_shuffle_epochs": 5,
+        "matched_lr_steps": 28125,
+        "processed_pairs": 900000,
+        "finite_step_losses": true,
+        "final_partial_epoch": false,
+        "peak_allocated_mib": 4434.706,
+        "peak_reserved_mib": 4798.0,
+        "extra_positive_pairs_from_id_replay": 2915
+      },
+      "sessions": [
+        {
+          "start_step": 0,
+          "end_step": 1342,
+          "ended_at": "2026-11-27T16:26:00.873790+00:00",
+          "stop_reason": "time_limit",
+          "exit_code": 0,
+          "process_seconds": 4093.375,
+          "peak_device_mib": 7178.0
+        },
+        {
+          "start_step": 1342,
+          "end_step": 10480,
+          "ended_at": "2026-11-28T11:12:46.088618+00:00",
+          "stop_reason": "time_limit",
+          "exit_code": 0,
+          "process_seconds": 25106.953,
+          "peak_device_mib": 7216.0
+        },
+        {
+          "start_step": 10480,
+          "end_step": 12117,
+          "ended_at": "2026-11-28T12:58:50.934110+00:00",
+          "stop_reason": "time_limit",
+          "exit_code": 0,
+          "process_seconds": 4527.969,
+          "peak_device_mib": 6908.0
+        },
+        {
+          "start_step": 12117,
+          "end_step": 13416,
+          "ended_at": "2026-11-28T13:58:46.895121+00:00",
+          "stop_reason": "time_limit",
+          "exit_code": 0,
+          "process_seconds": 3594.906,
+          "peak_device_mib": 6804.0
+        },
+        {
+          "start_step": 13416,
+          "end_step": 14675,
+          "ended_at": "2026-11-28T16:27:17.753349+00:00",
+          "stop_reason": "time_limit",
+          "exit_code": 0,
+          "process_seconds": 3499.234,
+          "peak_device_mib": 6771.0
+        },
+        {
+          "start_step": 14675,
+          "end_step": 23390,
+          "ended_at": "2026-11-29T11:58:59.586741+00:00",
+          "stop_reason": "time_limit",
+          "exit_code": 0,
+          "process_seconds": 26210.328,
+          "peak_device_mib": 6922.0
+        },
+        {
+          "start_step": 23390,
+          "end_step": 24577,
+          "ended_at": "2026-11-29T15:39:40.178118+00:00",
+          "stop_reason": "time_limit",
+          "exit_code": 0,
+          "process_seconds": 3514.391,
+          "peak_device_mib": 7375.0
+        },
+        {
+          "start_step": 24577,
+          "end_step": 28125,
+          "ended_at": "2026-11-30T01:17:51.917856+00:00",
+          "stop_reason": "step_limit",
+          "exit_code": 0,
+          "process_seconds": 10070.0,
+          "peak_device_mib": 6789.0
+        }
+      ]
+    },
+    {
+      "seed": 25,
+      "experiment_name": "supcon32_s25",
+      "baseline": {
+        "loss": "clip",
+        "metrics": {
+          "R@1": 46.1,
+          "R@5": 72.9,
+          "R@10": 82.0,
+          "MedR": 2.0,
+          "MeanR": 14.31
+        },
+        "checkpoint_sha256": "79d8b7250520547f0bee7bcf49e0c2f39bb5ee0e025b29666178f748917bbfe3"
+      },
+      "supcon": {
+        "metrics": {
+          "R@1": 45.8,
+          "R@5": 73.2,
+          "R@10": 81.9,
+          "MedR": 2.0,
+          "MeanR": 14.248
+        },
+        "checkpoint": "outputs/supcon32_s25/checkpoint-epoch5.pth",
+        "checkpoint_sha256": "efe61c2c74dbe20a81d3961b9cf88d097edb9b12f5b6bb45c050210c04b4fd17",
+        "evaluation_seconds": 144.891,
+        "evaluation_log_excerpt": "seed25_evaluation.txt",
+        "original_evaluation_log_sha256": "eaf6beaa8ff3b58a456837d5a68a25d7ea9f538fd11792fd320b6ee644274976"
+      },
+      "recall_delta_pp": {
+        "R@1": -0.3,
+        "R@5": 0.3,
+        "R@10": -0.1
+      },
+      "training": {
+        "steps": 28125,
+        "sessions": 5,
+        "wall_time_seconds": 80611.064,
+        "peak_device_mib": 7583.0,
+        "duplicate_video_batches": 1442,
+        "matched_shuffle_epochs": 5,
+        "matched_lr_steps": 28125,
+        "processed_pairs": 900000,
+        "finite_step_losses": true,
+        "final_partial_epoch": false,
+        "peak_allocated_mib": 4435.381,
+        "peak_reserved_mib": 4798.0,
+        "extra_positive_pairs_from_id_replay": 2937
+      },
+      "sessions": [
+        {
+          "start_step": 0,
+          "end_step": 14143,
+          "ended_at": "2026-11-30T12:28:50.096791+00:00",
+          "stop_reason": "time_limit",
+          "exit_code": 0,
+          "process_seconds": 40255.11,
+          "peak_device_mib": 6721.0
+        },
+        {
+          "start_step": 14143,
+          "end_step": 15364,
+          "ended_at": "2026-11-30T13:28:55.847677+00:00",
+          "stop_reason": "time_limit",
+          "exit_code": 0,
+          "process_seconds": 3601.579,
+          "peak_device_mib": 7331.0
+        },
+        {
+          "start_step": 15364,
+          "end_step": 16252,
+          "ended_at": "2026-11-30T15:58:56.542869+00:00",
+          "stop_reason": "time_limit",
+          "exit_code": 0,
+          "process_seconds": 2747.172,
+          "peak_device_mib": 7583.0
+        },
+        {
+          "start_step": 16252,
+          "end_step": 26467,
+          "ended_at": "2026-12-01T10:58:59.779671+00:00",
+          "stop_reason": "time_limit",
+          "exit_code": 0,
+          "process_seconds": 29200.797,
+          "peak_device_mib": 7511.0
+        },
+        {
+          "start_step": 26467,
+          "end_step": 28125,
+          "ended_at": "2026-12-01T12:19:09.082956+00:00",
+          "stop_reason": null,
+          "exit_code": 0,
+          "process_seconds": 4806.406,
+          "peak_device_mib": 6865.0
+        }
+      ]
+    }
+  ],
+  "mean_recall_delta_pp": {
+    "R@1": -0.25,
+    "R@5": 0.4,
+    "R@10": -0.1
+  },
+  "criterion_passed": false,
+  "decision": "retain_gradcache32_clip_baseline"
+}

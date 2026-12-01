@@ -1,0 +1,7 @@
+supcon32_s24 / checkpoint-epoch5.pth
+Checkpoint loaded
+R@1: 45.2 (window: 45.2)
+R@5: 73.0 (window: 73.0)
+R@10: 81.5 (window: 81.5)
+MedR: 2.0 (window: 2.0)
+MeanR: 13.957 (window: 13.957)

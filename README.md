@@ -28,7 +28,7 @@ RTX 3060 Ti 8GiB에서 X-Pool의 공식 평가 재현, 시간 제한 학습과 �
 
 ## 코딩 에이전트 작업 지침
 
-자동화된 구현·실험 작업은 [AGENTS.md](AGENTS.md)의 공통 연구 원칙을 따른다. README는 현재 실행 프로토콜, [TODO.md](TODO.md)는 활성 과제와 후속 논문, [RESUME_TRAINING.md](RESUME_TRAINING.md)는 학습 재개 절차를 정의한다. 현재 third 브랜치에서 수행할 작업은 SupCon 검증 및 두 seed 실험이며, 후속 논문은 별도 요청 시 진행한다.
+자동화된 구현·실험 작업은 AGENTS의 공통 연구 원칙을 따른다. README는 실행 프로토콜, TODO는 실험 상태, RESUME_TRAINING은 학습 재개 절차를 정의한다. `third` 브랜치에서는 SupCon의 두 seed 비교를 완료했다. 후속 논문은 별도 요청 시 진행한다. [공통 연구 지침](AGENTS.md) · [TODO](TODO.md) · [학습 재개 절차](RESUME_TRAINING.md)
 
 ## 코드 출처
 
@@ -130,16 +130,21 @@ Seed 25:
 
 기존 GradCache-32 CLIP loss의 seed별 결과를 기준으로 비교한다. 같은 seed에서 초기화, 데이터 순서, optimizer, learning rate schedule, epoch 및 update 예산을 맞춘다. 기존 기록의 조건이 일치하지 않거나 가중치가 없다면 별도 baseline 실행을 고려한다. 새 대조군이 필요한 경우 위 명령에서 `--loss clip`으로 바꾸고 각각 `clip32_control_s24`, `clip32_control_s25`처럼 별도 실험 이름을 사용한다.
 
-| Seed | 기존 GradCache-32 R@1 | 기존 R@5 | 기존 R@10 | SupCon R@1 | SupCon R@5 | SupCon R@10 |
-| --- | ---: | ---: | ---: | --- | --- | --- |
-| 24 | 45.4% | 72.5% | 81.6% | 미측정 | 미측정 | 미측정 |
-| 25 | 46.1% | 72.9% | 82.0% | 미측정 | 미측정 | 미측정 |
+2026년 12월 1일 두 seed의 5 epochs 및 최종 평가를 완료했다. 학습 중 `evals_per_epoch=0`을 유지했고, 각 seed의 `global_step=28125`, `partial_epoch=false`인 최종 체크포인트를 MSR-VTT 1K-A에서 배치 4로 한 번씩 평가했다. 각 seed의 CLIP 대조군과 **5개 epoch의 셔플 순열, 28,125스텝의 CLIP·pooling 학습률 기록**이 모두 일치했다. [평가 명령](RESUME_TRAINING.md) · [실행·검증 기록](results/supcon_20261201/run_summary.json)
 
-학습 중 1K-A 평가를 사용하지 않고 각 seed의 최종 5번째 epoch 체크포인트만 같은 평가 프로토콜(평가 배치 4)로 평가한다. [학습 재개와 평가 명령](RESUME_TRAINING.md)을 참고한다. R@1/R@5/R@10의 seed별 차이 및 평균 차이, VRAM peak, 학습 시간, training profile의 duplicate_video_batches를 기록한다.
+| Seed | CLIP R@1 / R@5 / R@10 | SupCon R@1 / R@5 / R@10 | 차이 (%p) |
+| --- | --- | --- | --- |
+| 24 | 45.4% / 72.5% / 81.6% | 45.2% / 73.0% / 81.5% | −0.2 / +0.5 / −0.1 |
+| 25 | 46.1% / 72.9% / 82.0% | 45.8% / 73.2% / 81.9% | −0.3 / +0.3 / −0.1 |
 
-동일 video ID가 없는 배치에서는 기존 CLIP loss와 동일하므로 중복 빈도가 낮으면 개선 폭도 제한적일 수 있다. sampler 변경이나 하이퍼파라미터 선택은 별도 내부 검증셋을 이용한 ablation으로 분리하고 1K-A 결과에 맞춰 조정하지 않는다.
+**R@1은 평균 −0.25%p**, R@5는 +0.40%p, R@10은 −0.10%p였다. 사전에 정한 채택 기준은 두 seed 모두 R@1 개선, 평균 +1.0%p 이상, 8GiB에서 메모리 오류 없이 완주하는 것이었다. SupCon은 VRAM 조건을 충족했고 R@1 기준은 미달했다. 이번 설정의 채택을 보류하고 **GradCache-32 + CLIP을 본 학습 기준으로 유지**한다. [사전 기록한 판정 기준](results/supcon_20261201/protocol.json) · [Seed 24 평가 로그](results/supcon_20261201/seed24_evaluation.txt) · [Seed 25 평가 로그](results/supcon_20261201/seed25_evaluation.txt)
 
-아직 새 손실의 CPU/GPU 테스트 결과 및 학습 성능은 측정하지 않았다. 후속 논문 및 실험 계획은 [TODO.md](TODO.md)를 참고한다.
+| SupCon seed | 학습 프로세스 시간 합계 | 장치 VRAM 최대 | 중복 video ID 배치 |
+| --- | ---: | ---: | ---: |
+| 24 | 22시간 23분 37초 | 7,375 MiB | 1,432 / 28,125 (5.09%) |
+| 25 | 22시간 23분 31초 | 7,583 MiB | 1,442 / 28,125 (5.13%) |
+
+시간 합계에는 모델 로딩·재개·저장이 포함된다. 장치 VRAM에는 데스크톱 등 다른 프로세스가 포함된다. 추가 positive 적용 범위는 동일 `video_id`가 함께 등장한 약 5.1%의 배치였다. Positive-aware sampler와 하이퍼파라미터 변경은 내부 검증셋의 별도 실험 항목이다. [검수와 후속 과제](TODO.md)
 
 ## 공개 파일 범위
 

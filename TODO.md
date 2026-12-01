@@ -2,9 +2,9 @@
 
 GradCache-32 (microbatch 4) and X-Pool text-conditioned pooling remain the baseline.
 
-공통 연구 지침: [AGENTS.md](AGENTS.md). 실행 및 평가 프로토콜: [README.md](README.md#third-experiment-supcon). 현재 활성 과제는 01번이며 02–05번은 별도 요청 후 진행한다.
+01번의 두 seed 실험을 완료했다. 02–05번은 별도 요청 후 진행한다. [공통 연구 지침](AGENTS.md) · [실행 및 평가 프로토콜](README.md#third-experiment-supcon)
 
-## 01. Supervised Contrastive Learning — 구현 검수 완료, 두 seed 본 학습 대기
+## 01. Supervised Contrastive Learning — 두 seed 실험 완료, 채택 보류
 
 NeurIPS 2020 · 이미지 분류 및 표현 학습
 
@@ -15,7 +15,7 @@ NeurIPS 2020 · 이미지 분류 및 표현 학습
 - [x] RTX 3060 Ti에서 seed 24·25 각각 10 updates 완료. 두 실행 모두 batch 32, chunk 4, `--loss supcon --check-recompute`에서 유한한 손실, feature 재계산 검사 통과, 체크포인트 저장, 종료 코드 0을 확인했다.
 - [x] 9K 학습 데이터와 기존 sampler로 seed별 5 epoch의 배치 순서를 재생해 추가 positive 빈도를 집계했다.
 
-**검수 기록 (2026-11-27)** · [검수한 코드 `3f64b19`](https://github.com/ApeachLicense/Implementing_X-Pool_on_RTX3060Ti/commit/3f64b190799e0ce6430b05fa7dac05796f22e1be). 아래 5 epoch 수치는 영상 ID 집계이고, 실제 GPU 학습 범위는 seed당 10 updates다.
+**검수 기록 (2026-11-27).** 아래 5 epoch 수치는 영상 ID를 재생해 집계한 값이다. 당시 GPU 스모크 실행은 seed당 10 updates였다. [검수한 코드 `3f64b19`](https://github.com/ApeachLicense/Implementing_X-Pool_on_RTX3060Ti/commit/3f64b190799e0ce6430b05fa7dac05796f22e1be)
 
 | Seed | GPU 검증 중 중복 ID 배치 | 5 epoch 중 중복 ID 배치 | 추가 positive를 갖는 학습 쌍 |
 | --- | ---: | ---: | ---: |
@@ -24,13 +24,13 @@ NeurIPS 2020 · 이미지 분류 및 표현 학습
 
 Seed 25의 10번째 배치에서 `video6853`의 두 캡션이 서로 다른 청크에 들어가 실제 다중 positive 경로를 검증했다. 로컬 검수 기록은 `outputs/supcon_review_s24/`, `outputs/supcon_review_s25/`의 `monitor_report.json`·`training_steps.csv`와 `outputs/supcon_sampler_review.json`에 있다.
 
-**다음 실험은 TODO 01의 두 seed 본 학습이다.** 검수한 설정에서는 위 세 검증을 반복할 필요가 없다. 약 95%의 배치에서 기존 CLIP 손실이 그대로 적용되므로, 현재 sampler를 유지한 상태에서 이 드문 추가 positive가 검색 성능에 미치는 영향을 측정한다. [학습 명령과 기존 대조군](README.md#third-experiment-supcon)
+**최종 결과 (2026-12-01).** 기존 sampler에서 동일 video ID를 다중 positive로 처리했다. 1K-A R@1은 seed 24에서 45.2%(−0.2%p), seed 25에서 45.8%(−0.3%p)였다. 평균 −0.25%p로 사전 기준에 미달했다. 두 seed는 8GiB GPU에서 정상 완주했다. [결과표와 해석](README.md#4-비교-및-최종-평가) · [최종 기록](results/supcon_20261201/run_summary.json)
 
-- [ ] 실행 전 동일 seed의 기존 GradCache-32 CLIP 대조군과 설정을 대조하고, 주 지표인 text-to-video R@1의 개선 판정 기준을 기록한다.
-- [ ] Seed 24 본 학습 (`supcon32_s24`, 9K, 5 epochs, 28,125 updates)
-- [ ] Seed 25 본 학습 (`supcon32_s25`, 동일 조건). 한 GPU에서 두 run을 순차 실행한다.
-- [ ] 각 seed의 `global_step=28125`, `partial_epoch=false` 확인 후 최종 체크포인트를 1K-A에서 평가한다. 동일 seed 대조군 대비 R@1·5·10 차이와 두 seed 평균 차이(%p)를 기록한다.
-- [ ] 실험 결과·로그·한계 기록 및 README 업데이트
+- [x] CLIP 대조군과 조건을 대조하고 text-to-video R@1의 판정 기준을 학습 전에 기록했다. [사전 프로토콜](results/supcon_20261201/protocol.json)
+- [x] Seed 24 본 학습 (`supcon32_s24`, 9K, 5 epochs, 28,125 updates)
+- [x] Seed 25 본 학습 (`supcon32_s25`, 동일 조건). 같은 GPU에서 seed 24 이후 순차 실행했다.
+- [x] 각 seed의 최종 체크포인트에서 `global_step=28125`, `partial_epoch=false`를 확인했다. 대조군과 셔플·학습률을 대조한 뒤 1K-A에서 각각 한 번 평가하고 R@1·5·10 차이를 기록했다.
+- [x] 실험 결과·평가 로그·한계를 기록하고 README를 업데이트했다.
 - [ ] 필요시 positive-aware sampler 등 별도 ablation을 내부 검증셋으로 검증 (별도 승인/실험 설계 후 진행)
 
 **검수에서 확인한 주의점**
