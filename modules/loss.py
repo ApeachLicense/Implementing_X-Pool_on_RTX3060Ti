@@ -2,7 +2,7 @@ import math
 import torch.nn as nn
 import torch
 import torch.nn.functional as F
-from config.base_config import Config
+from config.base_config import Config, DEFAULT_DCL_TAU_PLUS
 
 class CLIPLoss(nn.Module):
     def __init__(self):
@@ -87,6 +87,37 @@ class SupConCLIPLoss(CLIPLoss):
         return (t2v + v2t) / 2.0
 
 
+class DebiasedCLIPLoss(CLIPLoss):
+    """Chuang et al. Fig. 3 (M=1), integrated in both CLIP directions."""
+    def __init__(self, tau_plus=DEFAULT_DCL_TAU_PLUS):
+        super().__init__()
+        if not 0 <= tau_plus < 1:
+            raise ValueError('DCL tau_plus must be in [0, 1)')
+        self.tau_plus = tau_plus
+
+    def _direction(self, logits, scale, diagonal):
+        n_negatives = logits.shape[0] - 1
+        # The same row offset applies to the positive, negative sum and floor.
+        offset = logits.detach().amax(dim=1)
+        shifted = logits - offset[:, None]
+        positive_logit = shifted.diag()
+        positive_mass = positive_logit.exp()
+        negative_mass = shifted.masked_fill(diagonal, -math.inf).exp().sum(dim=1)
+        estimate = (negative_mass - n_negatives * self.tau_plus * positive_mass) / (1 - self.tau_plus)
+        floor = n_negatives * (-scale - offset).exp()
+        return ((positive_mass + torch.maximum(estimate, floor)).log() - positive_logit).mean()
+
+    def forward(self, sims, logit_scale):
+        if sims.ndim != 2 or sims.shape[0] != sims.shape[1] or sims.shape[0] == 0:
+            raise ValueError('DCL requires a nonempty square paired similarity matrix')
+        if self.tau_plus == 0 or sims.shape[0] == 1:
+            return super().forward(sims, logit_scale)
+        scale = logit_scale.exp()
+        logits = sims * scale
+        diagonal = torch.eye(sims.shape[0], device=sims.device, dtype=torch.bool)
+        return (self._direction(logits, scale, diagonal) + self._direction(logits.T, scale, diagonal)) / 2
+
+
 def paired_loss(loss_fn, sims, logit_scale, data):
     """Pass metadata only to SupCon; preserve existing two-argument losses."""
     if isinstance(loss_fn, SupConCLIPLoss):
@@ -101,5 +132,7 @@ class LossFactory:
             return CLIPLoss()
         elif config.loss == 'supcon':
             return SupConCLIPLoss()
+        elif config.loss == 'dcl':
+            return DebiasedCLIPLoss(getattr(config, 'dcl_tau_plus', DEFAULT_DCL_TAU_PLUS))
         else:
             raise ValueError(f'Unknown loss: {config.loss}')

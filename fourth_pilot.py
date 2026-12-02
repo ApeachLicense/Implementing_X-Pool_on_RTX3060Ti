@@ -21,9 +21,10 @@ from run_training_session import default_asset, select_checkpoint
 ARMS = {'A': (plan.RANDOM, 'clip'), 'B': (plan.PAIRED, 'clip'), 'C': (plan.PAIRED, 'supcon')}
 
 
-def audit():
+def audit(arms=ARMS):
     report = {}
-    for arm, (split, loss) in ARMS.items():
+    orders = {}
+    for arm, (split, loss) in arms.items():
         config = SimpleNamespace(dataset_name='MSRVTT', msrvtt_train_file=split, input_res=224,
                                  videos_dir='', seed=plan.SEED, batch_size=32, num_epochs=1,
                                  eval_batch_size=4, num_workers=0)
@@ -56,31 +57,34 @@ def audit():
         report[arm] = dict(loss=loss, steps=len(loader), pairs=len(order), extra_positive_rows=extra,
                            duplicate_batches=duplicate_batches, exposure_sha256=h.hexdigest(),
                            order_sha256=hashlib.sha256(json.dumps(order).encode()).hexdigest())
-    if len({r['exposure_sha256'] for r in report.values()}) != 1 or report['B']['order_sha256'] != report['C']['order_sha256']:
-        raise RuntimeError('Arms have different exposures or mismatched paired orders')
+        order_hash = report[arm]['order_sha256']
+        if orders.setdefault(split, order_hash) != order_hash:
+            raise RuntimeError(f'Arms using {split} have mismatched orders')
+    if len({row['exposure_sha256'] for row in report.values()}) != 1:
+        raise RuntimeError('Arms have different training exposures')
     return report
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(arms=ARMS, prefix='fourth', description=__doc__):
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument('mode', choices=['audit', 'smoke', 'train', 'eval'])
-    parser.add_argument('--arm', choices=ARMS)
+    parser.add_argument('--arm', choices=arms)
     parser.add_argument('--hours', type=float, default=0, help='Optional train-session time limit')
     args = parser.parse_args()
     os.chdir(ROOT)
     if not math.isfinite(args.hours) or args.hours < 0 or (args.hours and args.mode != 'train'):
         parser.error('--hours must be finite, nonnegative and used with train')
     if args.mode == 'audit':
-        print(json.dumps(audit(), indent=2))
+        print(json.dumps(audit(arms), indent=2))
         return
     if not args.arm:
         parser.error('--arm is required for GPU runs')
     import torch
     if not torch.cuda.is_available():
         parser.error('CUDA is required for this pilot')
-    split, loss = ARMS[args.arm]
+    split, loss = arms[args.arm]
     smoke = args.mode == 'smoke'
-    name = f'fourth_{args.arm}_s24' + ('_smoke' if smoke else '')
+    name = f'{prefix}_{args.arm}_s{plan.SEED}' + ('_smoke' if smoke else '')
     output = ROOT / 'outputs' / name
     videos = default_asset('data/MSRVTT/vids')
     clip = default_asset('openai/clip-vit-base-patch32')

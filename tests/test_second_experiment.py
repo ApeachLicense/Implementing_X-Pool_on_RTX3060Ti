@@ -11,7 +11,7 @@ from torch.utils.data import Dataset
 
 from datasets.data_factory import DataFactory
 from modules.grad_cache import accumulation_backward, grad_cache_backward, split_batch
-from modules.loss import CLIPLoss, SupConCLIPLoss, LossFactory
+from modules.loss import CLIPLoss, DebiasedCLIPLoss, SupConCLIPLoss, LossFactory
 from modules.metrics import sim_matrix_training
 from modules.optimization import AdamW
 from trainer.trainer import Trainer
@@ -103,6 +103,61 @@ class ChunkedTrainingTests(unittest.TestCase):
     def setUp(self):
         torch.set_num_threads(1)
         torch.manual_seed(100)
+
+    def test_dcl_matches_direct_formula_and_gradients(self):
+        scores = torch.tensor([[0.9, -0.65, -0.7], [-0.7, 0.4, 0.25],
+                               [-0.8, 0.15, 0.45]], dtype=torch.float64, requires_grad=True)
+        log_scale = torch.tensor(1.5, dtype=torch.float64, requires_grad=True)
+        tau = 0.1
+        scale = log_scale.exp()
+        weights = (scores * scale).exp()
+        pos = weights.diag()
+        corrected = []
+        for axis in (0, 1):
+            neg = weights.sum(dim=axis) - pos
+            estimate = (neg - 2 * tau * pos) / (1 - tau)
+            floor = 2 * (-scale).exp()
+            self.assertTrue((estimate < floor).any())
+            self.assertTrue((estimate > floor).any())
+            corrected.append(-(pos / (pos + torch.maximum(estimate, floor))).log().mean())
+        expected = sum(corrected) / 2
+        actual = DebiasedCLIPLoss(tau)(scores, log_scale)
+        torch.testing.assert_allclose(actual, expected)
+        for actual_grad, expected_grad in zip(torch.autograd.grad(actual, (scores, log_scale)),
+                                              torch.autograd.grad(expected, (scores, log_scale))):
+            torch.testing.assert_allclose(actual_grad, expected_grad)
+
+    def test_dcl_zero_prior_and_high_scale(self):
+        scores = torch.tensor([[-1., 1., -1.], [-1., 1., -1.], [-1., -1., 1.]], requires_grad=True)
+        log_scale = torch.tensor(100.).log().requires_grad_()
+        expected = CLIPLoss()(scores, log_scale)
+        zero_prior = DebiasedCLIPLoss(0)(scores, log_scale)
+        self.assertTrue(torch.equal(zero_prior, expected))
+        for a, b in zip(torch.autograd.grad(zero_prior, (scores, log_scale)),
+                        torch.autograd.grad(expected, (scores, log_scale))):
+            self.assertTrue(torch.equal(a, b))
+        loss_fn = LossFactory.get_loss(SimpleNamespace(loss='dcl', dcl_tau_plus=0.01))
+        actual = loss_fn(scores, log_scale)
+        self.assertTrue(torch.isfinite(actual))
+        self.assertTrue(all(torch.isfinite(g).all() for g in torch.autograd.grad(actual, (scores, log_scale))))
+        self.assertEqual(float(loss_fn(scores[:1, :1], log_scale)), 0.)
+        with self.assertRaisesRegex(ValueError, 'tau_plus'):
+            DebiasedCLIPLoss(1.)
+
+    def test_dcl_gradcache_matches_full_batch(self):
+        full = TinyModel().train()
+        cached = copy.deepcopy(full).train()
+        batch = make_batch(5)
+        loss_fn = DebiasedCLIPLoss()
+        torch.manual_seed(2026)
+        text, pooled = full(batch)
+        expected = loss_fn(sim_matrix_training(text, pooled, 'transformer'), full.clip.logit_scale)
+        expected.backward()
+        torch.manual_seed(2026)
+        actual = grad_cache_backward(cached, loss_fn, batch, 2, 'transformer', device='cpu')
+        torch.testing.assert_allclose(actual['loss'], expected.detach())
+        for a, b in zip(cached.parameters(), full.parameters()):
+            torch.testing.assert_allclose(a.grad, b.grad, atol=1e-6, rtol=1e-5)
 
     def test_full_batch_and_gradcache_match_with_pooling_dropout(self):
         full = TinyModel().train()

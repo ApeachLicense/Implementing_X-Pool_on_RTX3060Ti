@@ -2,6 +2,37 @@
 
 RTX 3060 Ti 8GiB에서 X-Pool의 공식 평가 재현, 시간 제한 학습과 재개, GradCache 배치 32 학습을 검증한 실험 저장소입니다.
 
+## Fifth pilot
+
+Chuang et al.의 DCL Fig. 3에서 positive 샘플 하나를 쓰는 식을 X-Pool의 양방향 loss에 적용한다. 배치 크기 `B`에서 한 질의당 `N = B - 1`개 비교 후보의 지수 합을 `U`, 대각선 positive의 지수 항을 `P`, 기존 CLIP의 logit scale을 `s`로 두고 아래 식을 적용한다.
+
+```text
+G = max((U - N * tau_plus * P) / (1 - tau_plus), N * exp(-s))
+L = log(P + G) - log(P)
+```
+
+행과 열의 평균으로 최종 loss를 구한다. 로그잇에 같은 offset을 적용해 지수 연산을 안정화한다. `tau_plus=0`에서는 CLIP 구현을 직접 호출한다. 첫 파일럿에서는 `tau_plus=0.01`에 고정하고 기존 sampler와 검색 점수를 사용한다. [실험 가설 및 판정](TODO.md#02-debiased-contrastive-learning) · [원 논문](https://arxiv.org/pdf/2007.00224)
+
+```powershell
+$py = '..\xpool\.venv\Scripts\python.exe'
+& $py fifth_pilot.py audit
+& $py -m unittest discover -s tests -v
+& $py fifth_pilot.py smoke --arm dcl
+```
+
+10-step smoke의 종료 코드, 재계산 검사, 유한한 loss, VRAM과 체크포인트를 확인한 뒤 두 군을 순차 실행한다.
+
+```powershell
+foreach ($arm in 'clip', 'dcl') {
+    & $py fifth_pilot.py train --arm $arm
+    if ($LASTEXITCODE -ne 0) { break }
+    & $py fifth_pilot.py eval --arm $arm
+    if ($LASTEXITCODE -ne 0) { break }
+}
+```
+
+`train`에 `--hours`를 지정하면 세션 단위로 저장할 수 있고 동일 군의 train 명령으로 이어간다. 결과는 `outputs/fifth_clip_s24/`, `outputs/fifth_dcl_s24/`에 저장한다. 본 학습 진입 판단에는 1,000번째 업데이트의 내부 R@1을 사용한다.
+
 ## Fourth pilot
 
 같은 영상의 서로 다른 캡션을 함께 배치하는 후속 파일럿이다. seed 24의 A(무작위 CLIP), B(캡션 쌍 CLIP), C(캡션 쌍 SupCon)를 동일한 내부 검증 질의로 비교한다. 배치 구성과 본 학습 진입 기준은 [TODO](TODO.md)에 기록했다.

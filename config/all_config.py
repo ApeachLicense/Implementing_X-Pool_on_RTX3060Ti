@@ -1,7 +1,7 @@
 import os
 import argparse
 import math
-from config.base_config import Config
+from config.base_config import Config, DEFAULT_DCL_TAU_PLUS
 from modules.basic_utils import mkdirp, deletedir
 
 
@@ -40,7 +40,9 @@ class AllConfig(Config):
         parser.add_argument('--embed_dim', type=int, default=512, help="Dimensionality of the model embedding")
 
         # training parameters
-        parser.add_argument('--loss', choices=('clip', 'supcon'), default='clip')
+        parser.add_argument('--loss', choices=('clip', 'supcon', 'dcl'), default='clip')
+        parser.add_argument('--dcl_tau_plus', type=float, default=DEFAULT_DCL_TAU_PLUS,
+                            help='Assumed false-negative prior for debiased contrastive loss')
         parser.add_argument('--clip_lr', type=float, default=1e-6, help='Learning rate used for CLIP params')
         parser.add_argument('--noclip_lr', type=float, default=1e-5, help='Learning rate used for new params')
         parser.add_argument('--batch_size', type=int, default=32)
@@ -71,6 +73,8 @@ class AllConfig(Config):
         args = parser.parse_args()
         if args.batch_size <= 0:
             parser.error('--batch_size must be positive')
+        if not 0 <= args.dcl_tau_plus < 1:
+            parser.error('--dcl_tau_plus must be in [0, 1)')
         if not 0 <= args.grad_cache_chunk_size <= args.batch_size:
             parser.error('--grad_cache_chunk_size must be 0 (off) or in [1, batch_size]')
         if not 0 <= args.accumulation_chunk_size <= args.batch_size:

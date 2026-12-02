@@ -6,6 +6,7 @@ import random
 
 import numpy as np
 import torch
+from config.base_config import DEFAULT_DCL_TAU_PLUS
 
 
 RESUME_SETTINGS = (
@@ -13,11 +14,15 @@ RESUME_SETTINGS = (
     'arch', 'huggingface', 'clip_arch', 'embed_dim', 'loss', 'batch_size',
     'grad_cache_chunk_size', 'accumulation_chunk_size', 'eval_batch_size', 'num_epochs',
     'clip_lr', 'noclip_lr', 'weight_decay', 'warmup_proportion', 'seed',
-    'num_mha_heads', 'transformer_dropout',
+    'num_mha_heads', 'transformer_dropout', 'dcl_tau_plus',
 )
 
 # Checkpoints from before these modes were added used an ordinary full-batch loss.
-RESUME_DEFAULTS = {'grad_cache_chunk_size': 0, 'accumulation_chunk_size': 0}
+RESUME_DEFAULTS = {
+    'grad_cache_chunk_size': 0,
+    'accumulation_chunk_size': 0,
+    'dcl_tau_plus': DEFAULT_DCL_TAU_PLUS,
+}
 
 
 def capture_random_state():

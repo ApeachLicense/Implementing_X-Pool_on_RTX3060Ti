@@ -1,6 +1,25 @@
-# Fourth experiment — 동일 영상의 캡션을 함께 배치하는 효과
+# Fifth experiment — Debiased Contrastive Learning
 
 GradCache-32 (microbatch 4) and X-Pool text-conditioned pooling remain the baseline.
+
+**현재 실험은 TODO 02다.** 기존 무작위 배치에서 CLIP과 DCL을 비교하고, 공식 1K-A 평가는 후속 본 학습의 마지막 체크포인트에 사용한다. [실행 절차](README.md#fifth-pilot)
+
+## 02. Debiased Contrastive Learning
+
+무작위 배치의 다른 영상·캡션에 의미상 관련된 후보가 섞일 수 있다. DCL에서 이를 가정해 negative 항을 보정하면 8GiB에서 text-to-video R@1이 개선되는지 확인한다. [Chuang et al., NeurIPS 2020, Fig. 3](https://arxiv.org/pdf/2007.00224)
+
+- 각 방향에서 대각선의 한 쌍을 positive로 둔다. 나머지 31개 쌍의 지수 합에서 가정한 positive 기여분을 추정해 차감하고, cosine 유사도 하한으로 보정값을 제한한다. 두 방향의 손실을 평균한다.
+- `tau_plus=0.01`로 고정한다. 이 값은 첫 스크리닝에 사용할 가정이며 MSR-VTT의 의미상 false-negative 비율을 측정한 값이 아니다. 비율 가정과 positive 한 쌍의 추정 오차에 따라 보정이 과할 수 있고 이 경우 판정은 이 설정에 한정한다.
+- 내부 8K/1K, seed 24, 기존 무작위 순열의 첫 32,000쌍, 배치 32/chunk 4, FP32 및 기존 TF32 조건을 사용한다. 두 군은 사전학습 CLIP과 새 pooling에서 시작하고 1,000 updates 동안 같은 배치, 샘플별 증강, optimizer와 LR 기록을 유지한다. 평가는 각 최종 체크포인트에서 내부 1,000개 질의에 대해 배치 4로 한다.
+- 사전 진입 기준은 **DCL−CLIP R@1 ≥ +1.0%p와 8GiB 정상 완주**다. R@5/10과 질의별 순위 변동도 함께 기록한다. 재현 여부는 추가 seed가 필요한 후속 질문이다.
+
+- [x] 양방향 DCL 손실 및 동일 조건으로 실행·재개할 파일럿 명령을 준비했다.
+- [x] 실제 데이터 로더에서 CLIP과 DCL의 32,000쌍 노출 해시와 1,000배치 순서 해시가 모두 일치함을 확인했다.
+- [x] 2026-12-02 PyTorch 1.8.1 로컬 환경에서 CPU 회귀 테스트 30개를 통과했다. 원 수식과의 loss·gradient 대조, 0 prior에서 CLIP과의 일치, 최대 logit scale에서의 유한성, GradCache gradient 동등성을 확인했다.
+- [ ] DCL 10-step GPU smoke에서 feature 재계산, finite loss, 체크포인트와 최대 VRAM을 확인한다.
+- [ ] 두 군의 학습 및 내부 검증 평가를 완료하고 학습률, 순열, 시간, VRAM 및 R@1/5/10을 비교한다.
+
+## Fourth 실험 기록
 
 ## 01 후속 파일럿 · seed 24, 내부 8K/1K
 
@@ -43,7 +62,7 @@ GradCache-32 (microbatch 4) and X-Pool text-conditioned pooling remain the basel
 
 ## Third 실험 기록과 후속 논문 목록
 
-01번의 두 seed 실험을 완료했다. 02–05번은 별도 요청 후 진행한다. [공통 연구 지침](AGENTS.md) · [기존 실행 및 평가 프로토콜](README.md#third-experiment-supcon)
+01번의 두 seed 실험과 후속 파일럿을 완료했다. 03–05번은 별도 요청 후 진행한다. [공통 연구 지침](AGENTS.md) · [기존 실행 및 평가 프로토콜](README.md#third-experiment-supcon)
 
 ## 01. Supervised Contrastive Learning — 두 seed 실험 완료, 채택 보류
 
@@ -80,16 +99,6 @@ Seed 25의 10번째 배치에서 `video6853`의 두 캡션이 서로 다른 청�
 - 중복 ID 배치 집계에는 `duplicate_video_batches`를 사용한다. `duplicate_negative_batches`는 SupCon이 positive로 처리한 동일 ID 쌍도 집계하므로 남은 false negative의 지표로 해석할 수 없다.
 
 [논문 읽기](https://arxiv.org/abs/2004.11362)
-
-## 02. Debiased Contrastive Learning
-
-NeurIPS 2020 · 확률통계·표현 학습
-
-Positive와 Negative의 혼합분포를 이용한 손실 함수 편향 보정.
-
-- [ ] 논문 검토 및 X-Pool 적용 설계·구현
-
-[논문 읽기](https://arxiv.org/abs/2007.00224)
 
 ## 03. Boosting Contrastive Self-Supervised Learning With False Negative Cancellation
 
