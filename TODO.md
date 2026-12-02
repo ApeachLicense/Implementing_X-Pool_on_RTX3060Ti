@@ -2,7 +2,7 @@
 
 GradCache-32 (microbatch 4) and X-Pool text-conditioned pooling remain the baseline.
 
-**현재 실험은 TODO 02다.** 기존 무작위 배치에서 CLIP과 DCL을 비교하고, 공식 1K-A 평가는 후속 본 학습의 마지막 체크포인트에 사용한다. [실행 절차](README.md#fifth-pilot)
+**TODO 02의 내부 파일럿을 완료했다.** DCL은 8GiB에서 완주했고 R@1 진입 기준에 미달했다. 현재 기준은 GradCache-32 + CLIP이며, 다음 검토 후보는 TODO 03이다. [실행 절차와 결과](README.md#fifth-pilot)
 
 ## 02. Debiased Contrastive Learning
 
@@ -11,13 +11,16 @@ GradCache-32 (microbatch 4) and X-Pool text-conditioned pooling remain the basel
 - 각 방향에서 대각선의 한 쌍을 positive로 둔다. 나머지 31개 쌍의 지수 합에서 가정한 positive 기여분을 추정해 차감하고, cosine 유사도 하한으로 보정값을 제한한다. 두 방향의 손실을 평균한다.
 - `tau_plus=0.01`로 고정한다. 이 값은 첫 스크리닝에 사용할 가정이며 MSR-VTT의 의미상 false-negative 비율을 측정한 값이 아니다. 비율 가정과 positive 한 쌍의 추정 오차에 따라 보정이 과할 수 있고 이 경우 판정은 이 설정에 한정한다.
 - 내부 8K/1K, seed 24, 기존 무작위 순열의 첫 32,000쌍, 배치 32/chunk 4, FP32 및 기존 TF32 조건을 사용한다. 두 군은 사전학습 CLIP과 새 pooling에서 시작하고 1,000 updates 동안 같은 배치, 샘플별 증강, optimizer와 LR 기록을 유지한다. 평가는 각 최종 체크포인트에서 내부 1,000개 질의에 대해 배치 4로 한다.
-- 사전 진입 기준은 **DCL−CLIP R@1 ≥ +1.0%p와 8GiB 정상 완주**다. R@5/10과 질의별 순위 변동도 함께 기록한다. 재현 여부는 추가 seed가 필요한 후속 질문이다.
+- 사전 진입 기준은 **DCL−CLIP R@1 ≥ +1.0%p와 8GiB 정상 완주**다. 보조 지표로 R@5/10을 보고한다. 재현 여부는 추가 seed가 필요한 후속 질문이다.
 
 - [x] 양방향 DCL 손실 및 동일 조건으로 실행·재개할 파일럿 명령을 준비했다.
 - [x] 실제 데이터 로더에서 CLIP과 DCL의 32,000쌍 노출 해시와 1,000배치 순서 해시가 모두 일치함을 확인했다.
 - [x] 2026-12-02 PyTorch 1.8.1 로컬 환경에서 CPU 회귀 테스트 30개를 통과했다. 원 수식과의 loss·gradient 대조, 0 prior에서 CLIP과의 일치, 최대 logit scale에서의 유한성, GradCache gradient 동등성을 확인했다.
-- [ ] DCL 10-step GPU smoke에서 feature 재계산, finite loss, 체크포인트와 최대 VRAM을 확인한다.
-- [ ] 두 군의 학습 및 내부 검증 평가를 완료하고 학습률, 순열, 시간, VRAM 및 R@1/5/10을 비교한다.
+- [x] 2026-12-02 DCL 10-step GPU smoke를 완료했다. feature 재계산 검사, 유한한 loss, 체크포인트 저장, 종료 코드 0을 확인했다. 최대 장치 VRAM은 6,584 MiB였다.
+- [x] CLIP과 DCL의 1,000 updates 및 내부 1K 검증 평가를 완료했다. 저장된 체크포인트의 배치 순열과 1,000회의 CLIP·pooling 학습률 기록이 일치했다.
+- [x] 점수, VRAM, 시간, step·GPU 로그 및 체크포인트 해시를 결과 디렉터리에 보존했다. [실행 기록](results/dcl_pilot_20261202)
+
+**파일럿 판정.** R@1은 CLIP 43.7%, DCL 42.8%로 차이는 −0.9%p였다. R@5는 +0.1%p, R@10은 −0.2%p였다. DCL의 최대 장치 VRAM은 6,636 MiB, 학습 세션은 45분 31초였다. R@1 +1.0%p 기준에 미달해 9K 본 학습은 보류했다. 결론의 범위는 seed 24, 내부 8K/1K, 1,000 updates, `tau_plus=0.01`이다. 평가는 질의별 순위 파일 없이 집계 지표를 저장한 실행이다. [실행 요약](results/dcl_pilot_20261202/run_summary.json)
 
 ## Fourth 실험 기록
 

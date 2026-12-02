@@ -22,6 +22,10 @@ $run = 'msrvtt9k_gradcache32_s24'
 & $py test.py --exp_name $run --videos_dir data/MSRVTT/vids --clip_model_path openai/clip-vit-base-patch32 --huggingface --dataset_name MSRVTT --msrvtt_train_file 9k --load_epoch 5 --batch_size 4 --eval_batch_size 4 --num_workers 2 --no_tensorboard
 ```
 
+## DCL 내부 파일럿
+
+시간 제한으로 나눠 실행할 때는 `fifth_pilot.py train --arm clip --hours 0.5` 또는 `fifth_pilot.py train --arm dcl --hours 0.5`를 같은 군에서 반복합니다. 각 군은 해당 출력 폴더의 `checkpoint-last.pth`에서 재개하며, DCL은 `tau_plus=0.01`을 유지합니다. 2026년 12월 2일 파일럿은 두 군 모두 1,000 updates를 완료했고 진입 기준에 따라 9K 본 학습을 보류했습니다. [파일럿 결과](README.md#fifth-pilot)
+
 ## 기존 배치 4 실험
 
 2026년 11월 8일에는 최대 7시간 실행합니다.

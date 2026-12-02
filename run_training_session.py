@@ -48,7 +48,7 @@ def main(argv=None):
     parser.add_argument('--exp-name', default=LEGACY_EXPERIMENT)
     parser.add_argument('--resume', type=Path, help='Explicit checkpoint for a new output directory')
     parser.add_argument('--batch-size', type=int, default=4)
-    parser.add_argument('--loss', choices=('clip', 'supcon'), default='clip')
+    parser.add_argument('--loss', choices=('clip', 'supcon', 'dcl'), default='clip')
     chunk_modes = parser.add_mutually_exclusive_group()
     chunk_modes.add_argument('--grad-cache-chunk-size', type=int, default=0)
     chunk_modes.add_argument('--accumulation-chunk-size', type=int, default=0)

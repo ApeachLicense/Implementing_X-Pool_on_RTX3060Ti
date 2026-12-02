@@ -1,0 +1,10 @@
+Train Epoch: 1 dl: 0/999 Loss: 1.803641
+Train Epoch: 1 dl: 100/999 Loss: 0.977775
+Train Epoch: 1 dl: 200/999 Loss: 0.926665
+Train Epoch: 1 dl: 300/999 Loss: 0.386887
+Train Epoch: 1 dl: 400/999 Loss: 0.909947
+Train Epoch: 1 dl: 500/999 Loss: 0.536213
+Train Epoch: 1 dl: 600/999 Loss: 0.410558
+Train Epoch: 1 dl: 700/999 Loss: 0.743353
+Train Epoch: 1 dl: 800/999 Loss: 0.331512
+Train Epoch: 1 dl: 900/999 Loss: 0.683054

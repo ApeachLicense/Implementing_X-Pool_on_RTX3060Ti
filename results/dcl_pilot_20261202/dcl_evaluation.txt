@@ -1,0 +1,7 @@
+-----Val Epoch: 0, dl: 0/0-----
+ R@1: 42.8 (window: 42.8)
+ R@5: 69.1 (window: 69.1)
+ R@10: 79.3 (window: 79.3)
+ MedR: 2.0 (window: 2.0)
+ MeanR: 19.154 (window: 19.154)
+ Loss: 0.13299482047154287

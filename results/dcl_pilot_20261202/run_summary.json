@@ -1,0 +1,147 @@
+{
+  "status": "completed",
+  "training_commit": "87960808615efa223d0da517b95272c893bf5f10",
+  "worktree_note": "The only source change during training enabled --loss dcl in the 9K session CLI.",
+  "started_at": "2026-12-02T14:59:24.805975+09:00",
+  "ended_at": "2026-12-02T16:36:22.133076+09:00",
+  "method_paper": "https://arxiv.org/abs/2007.00224",
+  "config": {
+    "dataset_name": "MSRVTT",
+    "msrvtt_train_file": "fourth-random",
+    "num_frames": 12,
+    "video_sample_type": "uniform",
+    "input_res": 224,
+    "arch": "clip_transformer",
+    "huggingface": true,
+    "clip_arch": "ViT-B/32",
+    "embed_dim": 512,
+    "batch_size": 32,
+    "grad_cache_chunk_size": 4,
+    "accumulation_chunk_size": 0,
+    "eval_batch_size": 4,
+    "num_epochs": 1,
+    "clip_lr": 1e-06,
+    "noclip_lr": 3e-05,
+    "weight_decay": 0.2,
+    "warmup_proportion": 0.1,
+    "seed": 24,
+    "num_mha_heads": 1,
+    "transformer_dropout": 0.3,
+    "dcl_tau_plus": 0.01,
+    "tf32_matmul": true,
+    "tf32_cudnn": true,
+    "precision": "FP32",
+    "train_videos": 8000,
+    "training_pairs_exposed": 32000,
+    "validation_queries": 1000,
+    "split": "Published margin pilot with the first 32000 randomly shuffled pairs",
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "gpu_total_mib": 8192,
+    "initialization": "Pretrained CLIP ViT-B/32 plus fresh X-Pool pooling",
+    "warmup_updates": 100,
+    "schedule": "cosine"
+  },
+  "asset_sha256": {
+    "train_video_ids_sha256": "13b8353f85c459ef1753184acc7f180c5e4eee53e777a96a71f5d7e46b10d3a3",
+    "validation_csv_sha256": "4c180f0a090f2311ffd93a9f8c04a3d9a87dc486f2a0fd2ac46951ba2097b1c4",
+    "annotation_sha256": "3540d91f9fd5f9a56d75b00c6576f30814fd19395d027791a6d438e9dc297014",
+    "base_clip_sha256": "a63082132ba4f97a80bea76823f544493bffa8082296d62d71581a4feff1576f"
+  },
+  "commands": {
+    "audit": "python fifth_pilot.py audit",
+    "cpu_tests": "python -m unittest discover -s tests -v",
+    "smoke": "python fifth_pilot.py smoke --arm dcl",
+    "train": [
+      "python fifth_pilot.py train --arm clip",
+      "python fifth_pilot.py train --arm dcl"
+    ],
+    "evaluate": [
+      "python fifth_pilot.py eval --arm clip",
+      "python fifth_pilot.py eval --arm dcl"
+    ]
+  },
+  "cpu_tests": {
+    "passed": 30,
+    "exit_code": 0
+  },
+  "same_exposure_sha256": "fe3085bc9b0b4fcba6865f3efc4148f30b01278a830508399bce1813f7c61596",
+  "matched_lr_steps": 1000,
+  "runs": {
+    "smoke": {
+      "step": 10,
+      "epoch": 1,
+      "partial_epoch": true,
+      "stop_reason": "step_limit",
+      "gpu_peak_mib": 6584.0,
+      "peak_pytorch_allocated_mib": 4326.816,
+      "elapsed_seconds": 55.828,
+      "checkpoint": "outputs/fifth_dcl_s24_smoke/checkpoint-last.pth",
+      "checkpoint_sha256": "6cf5ea3d068f00bb142da765587a4674f2b31572d079e5ac89c8b9978a267449",
+      "exit_code": 0,
+      "feature_recompute_check": true,
+      "finite_step_losses": true,
+      "duplicate_video_batches": 2,
+      "peak_pytorch_reserved_mib": 4658.0,
+      "order_sha256": "1393b484c5512397a025928c16b91ef7b1d1fffb94f4f9a93b3d82b016522c3b"
+    },
+    "clip": {
+      "step": 1000,
+      "epoch": 1,
+      "partial_epoch": false,
+      "stop_reason": null,
+      "gpu_peak_mib": 6662.0,
+      "peak_pytorch_allocated_mib": 4435.381,
+      "elapsed_seconds": 2757.172,
+      "checkpoint": "outputs/fifth_clip_s24/checkpoint-last.pth",
+      "checkpoint_sha256": "69dd69f59a10fd95f0814061c07784728649e6d0b38405d1c5564ed74a9075b3",
+      "exit_code": 0,
+      "feature_recompute_check": false,
+      "finite_step_losses": true,
+      "duplicate_video_batches": 47,
+      "peak_pytorch_reserved_mib": 4720.0,
+      "order_sha256": "1393b484c5512397a025928c16b91ef7b1d1fffb94f4f9a93b3d82b016522c3b",
+      "scores": {
+        "R@1": 43.7,
+        "R@5": 69.0,
+        "R@10": 79.5
+      },
+      "evaluation_log_sha256": "17c83a1787a3bfd02c4b02b7bbfdade0724218a550ed85bf7a1b10050c7ebebf"
+    },
+    "dcl": {
+      "step": 1000,
+      "epoch": 1,
+      "partial_epoch": false,
+      "stop_reason": null,
+      "gpu_peak_mib": 6636.0,
+      "peak_pytorch_allocated_mib": 4435.381,
+      "elapsed_seconds": 2731.0,
+      "checkpoint": "outputs/fifth_dcl_s24/checkpoint-last.pth",
+      "checkpoint_sha256": "f386ca0f64a9c92a7e020f3b955530cef22e43a51f396d3ce16aded31e93c3f3",
+      "exit_code": 0,
+      "feature_recompute_check": false,
+      "finite_step_losses": true,
+      "duplicate_video_batches": 47,
+      "peak_pytorch_reserved_mib": 4720.0,
+      "order_sha256": "1393b484c5512397a025928c16b91ef7b1d1fffb94f4f9a93b3d82b016522c3b",
+      "scores": {
+        "R@1": 42.8,
+        "R@5": 69.1,
+        "R@10": 79.3
+      },
+      "evaluation_log_sha256": "8591d6991752aa50152ad435878f3d7d61004ec92281ec7cb59c924aa390175e"
+    }
+  },
+  "dcl_minus_clip_pp": {
+    "R@1": -0.9,
+    "R@5": 0.1,
+    "R@10": -0.2
+  },
+  "paired_query_ranks_collected": false,
+  "screening_rule": {
+    "min_dcl_minus_clip_r1_pp": 1.0,
+    "complete_on_8gib": true
+  },
+  "screening_rule_met": false,
+  "nine_k_training_started": false,
+  "decision": "retain_gradcache32_clip_baseline_and_defer_full_training"
+}

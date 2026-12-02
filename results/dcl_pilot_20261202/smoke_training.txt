@@ -1,0 +1,2 @@
+Train Epoch: 1 dl: 0/999 Loss: 1.803641
+Training stopped at step 10: step_limit
