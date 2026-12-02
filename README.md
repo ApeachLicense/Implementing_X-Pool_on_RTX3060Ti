@@ -33,6 +33,8 @@ foreach ($arm in 'A', 'B', 'C') {
 
 출력은 `outputs/fourth_{A,B,C}_s24/`에 조건별로 저장한다. `monitor_report.json`에 장치 VRAM과 시간, `training_steps.csv`와 세션별 CSV에 loss·LR·중복 여부, `internal_eval.log`에 최종 R@1/5/10이 남는다. 완료한 평가 명령을 다시 호출하면 저장한 결과를 표시한다.
 
+2026년 12월 2일 세 조건이 모두 최대 6,667 MiB의 장치 VRAM으로 완주했다. 내부 검증 R@1은 A 43.7%, B 43.9%, C 44.1%였다. C의 A 대비 +0.4%p는 진입 기준인 +1.0%p에 미달해 9K 본 학습을 보류하고 GradCache-32 + CLIP을 기준으로 유지한다. [결과와 판정](TODO.md#파일럿-결과--2026-12-02) · [실행 요약과 질의별 순위](results/fourth_caption_batch_20261202)
+
 ## 기존 실험 결과
 
 **8GiB 환경의 배치 32 학습은 GradCache chunk 4를 기준으로 사용합니다.** MSR-VTT 9K의 두 seed에서 각각 5 epochs를 완료했고, 업데이트 수와 학습률을 맞춘 누적-32 대비 1K-A R@1이 평균 **2.2%p** 높았습니다. [GradCache 비교 결과](https://github.com/ApeachLicense/X_Pool_Experiment/blob/second-experiment/from_now_on_report.md)
