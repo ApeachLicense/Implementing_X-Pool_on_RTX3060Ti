@@ -68,7 +68,39 @@
   ],
   "interpretation_notes": [
     "One seed, exploratory screen; no claim of statistical significance.",
-    "If the audit shows little off-diagonal target mass, the candidate is close to CLIP by construction; this is reported, and alpha/temperature are not changed after seeing validation results.",
+    "alpha and temperature are never changed after seeing validation results. The only allowed change is the pre-training temperature rule in budget_plan_20261208.g0_temperature_rule.",
     "Official 1K-A is used only for a later 9K run."
-  ]
+  ],
+  "budget_plan_20261208": {
+    "recorded_at_utc": "2026-12-07T16:03:11.350049+00:00",
+    "reason": "Limited GPU time before the 2026-12-18 deadline; fixed before any sixth GPU run.",
+    "max_runs": {
+      "internal_pilots": 2,
+      "9k_candidates": 1
+    },
+    "g0_temperature_rule": {
+      "trigger": "share of t2v rows with off-diagonal target mass >= 0.05 is below 0.02 in the teacher audit (training batches only)",
+      "action": "set temperature to the smallest value in [0.02, 0.03, 0.05, 0.07, 0.1] whose share is >= 0.10 on the same training batches, before P1 training",
+      "status": "requires code: temperature grid in the audit and a temperature option for the pilot runner"
+    },
+    "d1_decision_on_P1": {
+      "delta": "internal R@1 of P1 minus fifth_clip_s24 (43.7%)",
+      "delta_ge_1.0pp_and_completes_on_8gb": "9K with P1, seed 24 then 25",
+      "delta_between_0_and_1.0pp": "run P2 once, only if the Spearman correlation between fifth_clip_s24 attention entropy and the TF-IDF ambiguity score is positive with query-bootstrap 95% CI lower bound > 0; 9K with P2 only if P2 minus CLIP >= 1.0pp",
+      "delta_le_0": "stop GPU training"
+    },
+    "p2_entropy_gated_alpha": {
+      "difference_from_P1": "per-query alpha only",
+      "entropy": "H_i = -sum a log a / log 12 of query i's detached attention over its own video's 12 frames in the full-batch pooling",
+      "alpha_i": "2 * alpha * (rank(H_i) + 0.5) / B, so the batch mean stays alpha = 0.4",
+      "v2t_columns": "use alpha of the caption paired with the video",
+      "status": "defined before P1 validation results; not implemented"
+    },
+    "9k_start_deadline": {
+      "two_seeds": "start by 2026-12-11",
+      "seed_24_only": "start on 2026-12-12 or 2026-12-13",
+      "none": "from 2026-12-14"
+    },
+    "supplementary_official_evaluation": "after all decisions are fixed, evaluate the 1,000-update checkpoints of fifth_clip_s24, P1 and P2 (if run) once each on MSR-VTT 1K-A; not used for any decision"
+  }
 }

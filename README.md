@@ -52,7 +52,7 @@ Smoke의 종료 코드, 재계산 검사, 유한한 loss, VRAM, 체크포인트�
 & $py compare_pilot_scores.py outputs/scores/fifth_clip_s24.npz outputs/scores/sixth_soft_s24.npz --output results/sixth_soft_target_20261208/paired_comparison.json
 ```
 
-9K 본 학습용 은행과 명령은 [재개 문서](RESUME_TRAINING.md#soft-target-파일럿과-9k-학습)에 있다. `fifth_clip_s24`의 점수 파일이 없으면 `export_pilot_scores.py fifth_clip_s24 outputs/scores/fifth_clip_s24.npz`로 먼저 만든다. 비교 결과에는 R@1/5/10 차이, R@1 개선·하락 질의 수, 질의 단위 paired bootstrap 95% CI(100,000회, seed 24)와 exact McNemar p가 들어간다. 9K 본 학습 진입 기준은 이전 파일럿과 같은 **R@1 +1.0%p 이상, 8GiB 정상 완주**다.
+9K 본 학습용 은행과 명령은 [재개 문서](RESUME_TRAINING.md#soft-target-파일럿과-9k-학습)에 있다. `fifth_clip_s24`의 점수 파일이 없으면 `export_pilot_scores.py fifth_clip_s24 outputs/scores/fifth_clip_s24.npz`로 먼저 만든다. 비교 결과에는 R@1/5/10 차이, R@1 개선·하락 질의 수, 질의 단위 paired bootstrap 95% CI(100,000회, seed 24)와 exact McNemar p가 들어간다. 9K 본 학습 진입 기준은 이전 파일럿과 같은 **R@1 +1.0%p 이상, 8GiB 정상 완주**다. GPU 예산 때문에 파일럿 수, 판정 순서, 9K 시작 마감을 [남은 계획](TODO.md#남은-계획--gpu-예산-기준-1208)에 고정했다.
 
 ## Fifth pilot
 
