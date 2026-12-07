@@ -20,8 +20,9 @@ class DataFactory:
             if split_type == 'train':
                 dataset = MSRVTTDataset(config, split_type, train_img_tfms)
                 if config.msrvtt_train_file in (fourth_pilot.RANDOM, fourth_pilot.PAIRED):
-                    if (config.num_epochs, config.seed, config.batch_size) != (1, fourth_pilot.SEED, fourth_pilot.BATCH_SIZE):
-                        raise ValueError('The fourth pilot requires one pass, seed 24 and batch size 32')
+                    supported_batches = (32, 48, 64) if config.msrvtt_train_file == fourth_pilot.RANDOM else (32,)
+                    if (config.num_epochs, config.seed) != (1, fourth_pilot.SEED) or config.batch_size not in supported_batches:
+                        raise ValueError('The internal pilot requires one pass, seed 24 and a supported batch size')
                     full_rows = dataset.all_train_pairs
                     order = fourth_pilot.pilot_order(full_rows, config.msrvtt_train_file)
                     # Canonical indices keep each pair's augmentation seed identical in A/B/C.

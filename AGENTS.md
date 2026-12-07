@@ -6,7 +6,7 @@
 
 - 먼저 `README.md`, `TODO.md`, `RESUME_TRAINING.md`를 읽고 현재 branch, HEAD, working tree 및 기존 결과를 확인한다.
 - `AGENTS.md`는 공통 연구 원칙, `README.md`는 구현/실행/평가 프로토콜, `TODO.md`는 현재 작업과 후속 연구 목록, `RESUME_TRAINING.md`는 체크포인트 재개 절차의 기준이다.
-- 사용자가 지정한 방법론만 진행한다. `fifth`에서 TODO 02 DCL 내부 파일럿을 완료했다. `tau_plus=0.01`의 R@1은 GradCache-32 + CLIP 대비 −0.9%p였고, 사전 기준에 따라 9K 본 학습을 보류했다. 다음 검토 후보는 TODO 03 False Negative Cancellation이다. 새 실험의 범위는 사용자 요청에 맞춰 정한다. [DCL 실행 기록](results/dcl_pilot_20261202/run_summary.json)
+- 사용자가 지정한 방법론만 진행한다. `fifth`에서 DCL 내부 파일럿과 GradCache-64 9K 비교를 완료했다. 배치 64의 평균 R@1 차이는 −0.1%p였고, GradCache-32 + CLIP을 기준으로 유지한다. 남은 분석과 보고서의 범위는 최종 과제 계획을 따른다. [최종 과제 계획](TODO.md) · [배치 64 실행 기록](results/gradcache64_20261207/run_summary.json)
 - 사용자가 지정한 브랜치에서만 변경한다. `main`이나 기존 백업 브랜치를 수정·병합하지 않는다. 사용자의 기존 변경사항을 되돌리거나 덮어쓰지 않는다. 커밋/푸시는 요청된 범위에서만 수행한다.
 - 문서와 코드, 실제 실험 기록이 충돌하면 임의로 설정을 변경하지 말고 근거와 불일치를 보고한다. 명령을 실행하기 전에 해당 코드의 실제 옵션을 확인한다.
 
@@ -48,7 +48,7 @@
 3. GPU smoke test: 실제 데이터/CLIP으로 README에 명시된 짧은 학습을 실행한다. SupCon은 10 optimizer updates, batch 32/chunk 4 및 feature replay 검사로 검증한다. 정상 종료, finite loss, 재계산 검사, VRAM/OOM, checkpoint 및 로그를 확인한다.
 4. 사전 진단: SupCon의 경우 seed별 배치 내 중복 video ID 빈도와 실제 multi-positive 적용 범위를 기록한다. 중복이 없으면 원 CLIP loss와 동일하다는 한계를 명시한다.
 5. 내부 파일럿 및 본 학습: 파일럿을 정의한 경우 동일 조건에서 대조군과 후보를 평가하고 사전 진입 기준으로 판정한다. 해당 기준을 충족하면 seed 24, 25 본 학습을 각각 새 실험 이름으로 순차 실행한다.
-6. 최종 평가: 각 seed의 5번째 epoch 완료 및 global_step=28125, partial_epoch=false를 확인한 뒤 동일 평가 방식으로 평가한다.
+6. 최종 평가: 각 seed의 5번째 epoch 완료, 실험 배치에 맞는 전체 업데이트 수(배치 32는 28,125회, 64는 14,065회), `partial_epoch=false`를 확인한 뒤 동일 프로토콜로 평가한다.
 7. 기록: 실측 결과, 비교, 한계 및 후속 작업을 정리하고 README/TODO를 최신화한다.
 
 테스트가 실패하면 원인을 진단하고 최소 변경으로 수정한 뒤 해당 검증을 다시 실행한다. 실패 상태에서 본 학습으로 넘어가지 않는다. 실행 환경이나 시간/데이터가 부족하면 완료한 단계, 미실행 단계, 재개 명령과 차단 원인을 명시하고 멈춘다. 테스트 코드 작성과 테스트 통과를 구분하며 실행하지 않은 결과를 통과로 표시하지 않는다.

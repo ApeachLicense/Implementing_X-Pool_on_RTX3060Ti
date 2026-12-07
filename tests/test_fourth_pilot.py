@@ -1,5 +1,6 @@
 import unittest
 
+from batch_pilot import ARMS, BATCH_SIZES
 from datasets import fourth_pilot as plan
 from datasets.resumable import ResumableBatchSampler
 from fourth_pilot import audit
@@ -12,6 +13,13 @@ class FourthPilotTests(unittest.TestCase):
             row = results[arm]
             self.assertEqual((row['duplicate_batches'], row['extra_positive_rows']), counts)
         self.assertNotEqual(results['A']['order_sha256'], results['C']['order_sha256'])
+
+    def test_larger_batches_match_the_published_clip_pilot_order(self):
+        results = audit({'b32': (plan.RANDOM, 'clip'), **ARMS}, BATCH_SIZES)
+        self.assertEqual([results[name]['steps'] for name in ('b32', 'b48', 'b64')], [1000, 667, 500])
+        self.assertTrue(all(row['pairs'] == 32000 for row in results.values()))
+        self.assertEqual(results['b32']['order_sha256'],
+                         '1393b484c5512397a025928c16b91ef7b1d1fffb94f4f9a93b3d82b016522c3b')
 
     def test_distinct_caption_requirement(self):
         rows = [('video', 'repeated caption')] * 32

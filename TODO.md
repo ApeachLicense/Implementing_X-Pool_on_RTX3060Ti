@@ -1,8 +1,72 @@
-# Fifth experiment — Debiased Contrastive Learning
+# X-Pool 최종 과제 계획
 
-GradCache-32 (microbatch 4) and X-Pool text-conditioned pooling remain the baseline.
+**12월 18일 제출 목표.** RTX 3060 Ti 8GiB에서 X-Pool의 MSR-VTT 1K-A text-to-video R@1을 높이고, 질의 하나에 여러 영상이 맞을 때 점수 분포와 평가가 어떻게 달라지는지 분석한다. 주 비교는 같은 seed의 **5 epoch 마지막 체크포인트**끼리 한다. 현재 기준은 seed 24에서 45.4%, seed 25에서 46.1%다. 논문의 **46.9% 초과 여부**는 체크포인트 선택 절차의 차이와 함께 보고한다. [Progress Report §3–4](ComputerVision_ProgressReport.pdf) · [X-Pool 논문](https://arxiv.org/abs/2203.15086)
 
-**TODO 02의 내부 파일럿을 완료했다.** DCL은 8GiB에서 완주했고 R@1 진입 기준에 미달했다. 현재 기준은 GradCache-32 + CLIP이며, 다음 검토 후보는 TODO 03이다. [실행 절차와 결과](README.md#fifth-pilot)
+## 0. 공식 46.9%의 평가 조건
+
+- [x] 공개 9K 학습 명령은 1K-A를 epoch당 10회 평가하고 최근 5회 평균 R@1(`R1-window`)이 개선되면 `model_best.pth`를 저장한다. 실제 9K split과 annotations에서 **180,000쌍**을 확인했다. 배치 32의 epoch당 5,625개 배치에 공개 평가 규칙 `np.linspace(0, 5624, 11, dtype=int)[1:]`을 적용하면 첫 인덱스는 **562**이고, epoch 5의 그 지점은 `4 × 5,625 + 563 = 23,063`회 업데이트에 해당한다. 46.9%를 재현한 배포 체크포인트의 `iter=5-562`와 optimizer **23,063회**가 이 시점과 정확히 일치한다. 공개 선택 규칙과 일치하는 저장 시점이며, 나머지 9개 평가 점수를 포함한 실제 선택 이력은 미확인이다. [공식 평가 명령](https://github.com/layer6ai-labs/xpool#evaluation) · [upstream 기본 설정](https://github.com/layer6ai-labs/xpool/blob/main/config/all_config.py) · [선택 규칙](https://github.com/layer6ai-labs/xpool/blob/main/trainer/trainer.py)
+- [x] 보존된 GradCache-32 seed 24·25의 epoch 1–4를 1K-A에서 배치 4로 평가했다. epoch 5의 기존 점수는 체크포인트 해시를 확인한 뒤 재사용했다.
+
+| Seed | Epoch 1 | Epoch 2 | Epoch 3 | Epoch 4 | Epoch 5 · 주 결과 | 사후 최고 · 참고 | 최고 − 최종 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 24 | 43.8% | 45.5% | 45.6% | 45.6% | 45.4% | 45.6% (3·4) | +0.2%p |
+| 25 | 44.2% | 43.8% | 45.6% | 45.6% | 46.1% | 46.1% (5) | 0.0%p |
+
+우리 두 실행에서 epoch 종료점 가운데 최고를 골랐을 때 상승폭은 **0.0–0.2%p**이고, 두 최종 점수의 차이는 **0.7%p**다. 공식 46.9%는 공개 1K-A 선택 규칙의 평가 시점과 일치하는 단일 체크포인트 결과다. 우리 최종 결과와의 **0.8–1.5%p** 격차에서 seed, 학습 조건, 체크포인트 선택의 영향은 각각 추정할 수 없다. 후보 배치와 제출 체크포인트는 내부 검증과 사전 규칙으로 고정한다. [epoch별 참고 평가와 해시](results/gradcache64_20261207/run_summary.json)
+
+## 1. 기존 체크포인트로 one-to-many 분석
+
+**가설.** 단일 정답으로 temperature를 보정한 뒤에도, 모호도가 높을수록 `correct − top-1 confidence`가 작아진다. 저모호 질의에서는 이 값이 양수(과소신뢰), 고모호 질의에서는 음수(과신)일 것으로 예측한다. 같은 예측에 다중 정답 판정을 적용하면 고모호 질의의 과신이 줄고, 기울기는 0에 가까워질 것으로 예측한다.
+
+- [x] `fourth`의 1,000개 질의를 짝지어 재표집했다(100,000회, seed 24). R@1 C−A는 **+0.4%p**, 95% percentile bootstrap CI **[−0.7, +1.5]%p**, exact McNemar **p=0.608**였다. B−A는 **+0.2%p**, **[−0.9, +1.3]%p**였다. 이 구간은 고정된 두 체크포인트에서 질의 간 변동을 나타낸다. Seed 간 변동과 DCL의 차이는 각각 별도로 평가한다. 사전 +1.0%p는 GPU 예산 배분을 위한 실용적 기준이며 효과의 유무는 별도로 해석한다. [질의별 순위](results/fourth_caption_batch_20261202)
+- [x] 무작위 배치 CLIP(A)의 실패 563개 중 정답과 1위 영상의 cosine 차이가 0.01 이하인 경우가 148개, 0.02 이하인 경우가 285개였다. 작은 점수 차이를 보인 질의는 모호성 사례 분석의 출발점으로 쓴다. [A의 질의별 기록](results/fourth_caption_batch_20261202/A_queries.csv)
+- [x] `fifth_clip_s24`, `fifth_dcl_s24`의 **1,000×1,000 cosine 행렬**, logit scale, 정답 순위, top-1 ID와 점수 차이를 로컬 `outputs/batch_window_20261203_0100/`에 저장했다. 두 군의 질의·gallery 순서가 같고 기존 R@1/5/10이 재현됐다. DCL은 R@1에서 5개 질의를 얻고 14개를 잃었다. 차이는 **−0.9%p**, paired percentile bootstrap 95% CI **[−1.8, −0.1]%p**(100,000회, seed 24), exact McNemar **p=0.064**였다. 두 통계량은 이 고정된 체크포인트의 질의 비교에 해당한다. 배치 32 대조군에는 저장한 CLIP 행렬을 재사용한다.
+- [ ] 검증 질의를 고정 seed로 500개씩 두 fold로 나눈다. 모델별로 A의 단일 정답 NLL을 최소화한 temperature를 B에, B에서 맞춘 값을 A에 적용해 **1,000개 전체의 out-of-fold confidence**를 얻는다. 같은 질의에서 원래 scale과 보정 후 전체 ECE·reliability diagram을 보고한다.
+- [ ] 주 분석은 질의별 `correct − confidence`를 **연속형 모호도 점수**에 회귀하고 기울기의 질의 단위 bootstrap 95% CI를 구한다. 다중 정답 라벨이 있는 공통 질의에서는 같은 confidence를 유지한 채 단일·다중 정답 기울기 차이와 CI를 구한다. 층화 표본은 추출 방식과 표본 수를 공개하고 bootstrap에서 층화를 반영한다. 모호도 3분위의 signed gap은 부호 전환을 보여주는 그림으로 사용하고, 구간별 ECE와 엔트로피의 Spearman 상관은 보조로 보고한다.
+- [ ] **TF-IDF 또는 CLIP과 독립적인 문장 인코더**로 영상별 캡션을 비교해 관련 가능성이 있는 영상의 수를 추정한다. 원본 영상의 캡션 목록에서 질의에 사용한 항목을 빼고, 유사도 기준을 미리 고정한다. 이 점수는 모호도 추정에 사용한다.
+- [ ] 내부 다중 정답 **Hit@1**은 공식 정답 영상에 1위를 준 경우를 적중으로 처리하고, 오답인 경우의 1위 영상만 추가 판정한다. 같은 질의에서 여러 모델이 반환한 1위 영상의 합집합을 만들어 질의–영상 쌍별로 한 번만 판정한다. 모호도 3분위별로 고정 seed를 사용해 실패 질의를 최대 60개씩 뽑고, 분석 범위와 각 층의 판정 coverage를 보고한다.
+- [ ] [기존 프레임 렌더러](render_analysis_frames.py)를 활용해 **질의 문장과 후보 영상 프레임**이 담긴 판정용 시트를 만든다. 후보 캡션, 모델 이름, 모호도와 모델별 순위를 가리고 표시 순서를 섞는다. 영상의 주요 내용이 질의와 부합하는지라는 판정 기준을 먼저 고정한다. `관련`·`비관련`·`판정 불가`를 기록하고, 판정 불가는 coverage에 함께 공개한다.
+- [ ] FIRE의 공개 라벨과 로컬 1K-A를 질의 및 영상 ID로 대조한다. 공통 질의 수, gallery 일치 여부, 각 모델의 top-1에 라벨이 있는 비율을 확인한다. 두 모델의 top-1이 모두 판정된 공통 질의에서 paired Hit@1을 계산하고 전체 질의 대비 coverage를 함께 보고한다. 매핑이 불충분하면 내부 영상 표본의 판정 결과를 사용한다. 공식 단일 정답 R@1은 원래 1K-A 프로토콜로 보고한다. [FIRE 논문과 공개 데이터](https://aclanthology.org/2023.findings-eacl.3/)
+
+### 보고서의 손실 함수 해석
+
+- [ ] CLIP은 one-hot target, SupCon은 동일 video ID의 positive에 균등한 target, margin은 positive logit 이동, Chuang DCL은 negative 질량 추정의 보정으로 설명한다. CPC의 최적 log critic `log p(v|t) − log p(v) + c(t)`은 조건부 분포에서 positive 하나, 주변 분포에서 독립 noise를 뽑고 critic을 자유롭게 최적화한다는 가정에 따른다. 관측된 캡션–영상 쌍의 분포와 사람의 관련성 판단은 각각 정의한다. 평가에서 관련된 다른 영상이 1위여도 공식 R@1은 주어진 정답 ID를 기준으로 채점한다. [CPC §2.3](https://arxiv.org/abs/1807.03748)
+- [x] `fifth`는 **Chuang et al.의 Debiased Contrastive Learning**을 구현했다. Positive 지수 항을 `P`, off-diagonal 지수 합을 `U`, 유효 배치를 `B`, prior를 `τ+`라 두면 하한이 비활성일 때 분모는 `[U + (1 − Bτ+)P] / (1 − τ+)`다. `B=32, τ+=0.01`의 positive 계수는 **0.68**이다. `τ+=1/B`에서 하한이 비활성이면 Yeh의 Decoupled Contrastive Learning과 상수 차이로 일치한다. [구현](modules/loss.py) · [Chuang et al.](https://arxiv.org/abs/2007.00224) · [Yeh et al.](https://arxiv.org/abs/2110.06848)
+- [x] 최종 scale **99.93**(`T≈0.0100`)을 넣어 현재 코드의 하한과 gradient를 **PyTorch FP32 CPU**에서 재계산했다. Positive가 최대 logit인 하한 적용 사례에서 `31·exp(−scale−offset)`은 positive cosine 0.04에서 **4.34×10⁻⁴⁴**, 0.05·0.10·0.25에서 **0**이었다. 이 테스트의 0.05 이상 사례에서 해당 anchor의 loss와 gradient는 모두 0이었다. 실제 하한 작동 빈도와 학습 중 cosine 범위는 기존 로그만으로 판단할 수 없다.
+- [ ] 저장한 내부 검증 cosine 행렬에서 정답 쌍 32개를 비복원 추출해 같은 텍스트·영상 ID의 32×32 부분행렬을 만든다. 샘플링을 반복해 방향별로 `p_pos ≥ 1/(1 + 31·0.01) ≈ 0.763`인 비율과 FP32 하한이 선택된 비율을 계산한다. **최종 체크포인트의 eval 모드(dropout 비활성)에서 계산한 상한 쪽 추정치**로 표시한다. 이 조건에서 학습 중보다 confidence가 높아지면 하한 빈도도 높게 추정될 수 있다. 학습 중 빈도를 확인하려면 학습 모드의 배치별 logit이 필요하다.
+
+## 2. 공식 벤치마크 개선 — GradCache + CLIP 배치 비교
+
+- [x] 배치 **48 / 64**, chunk 4가 각각 10-step GPU smoke를 통과했다. feature 재계산 검사, 유한한 loss, 체크포인트 저장을 확인했다. 최대 장치 VRAM은 **6,637 / 6,635 MiB**, PyTorch peak allocated는 **4,340.560 / 4,345.223 MiB**였다. 실제 파일럿에서 정상 구간의 초당 학습 쌍 수와 장시간 VRAM을 비교한다.
+- [x] 배치 32의 기존 `fifth_clip_s24`를 재사용하고, 48·64를 **같은 순서의 32,000쌍**으로 학습했다. 32·48·64의 업데이트 수는 **1,000·667·500회**다. 배치 48의 마지막 업데이트는 32쌍이었다. 초기화, 샘플별 증강, CLIP loss, peak LR, warmup 비율 10%와 cosine을 공유했다.
+- [x] **8GiB에서 안정적으로 실행되는 가장 큰 배치**를 우선하고, 32 대비 R@1 paired 95% CI의 상한이 0보다 낮거나 메모리 검증에 실패하면 한 단계 내리는 규칙을 적용했다. 같은 LR로 9K를 5 epoch씩 돌릴 때 32·48·64의 업데이트 수는 각각 **28,125·18,750·14,065회**다. 업데이트 수와 warmup 길이는 배치 크기와 함께 달라진다.
+- [x] 배치 64의 seed 24·25가 각각 5 epoch·14,065 updates를 완료했다. 마지막 체크포인트를 1K-A에서 평가하고 같은 seed의 배치 32와 비교했다.
+
+실행기는 `batch_pilot.py`의 `audit`, `smoke --arm b48|b64`, `train --arm b48|b64 --hours <시간>`을 사용한다. `train`은 같은 군의 체크포인트에서 재개한다. `export_pilot_scores.py`로 완료된 체크포인트의 내부 평가 행렬을 저장한다. CPU audit에서 세 배치의 32,000쌍 노출·순서 해시가 일치했고 회귀 테스트 31개가 통과했다.
+
+**12/03 파일럿 판정.** R@1은 배치 32·48·64에서 각각 43.7%·43.9%·43.5%였다. 64−32는 −0.2%p(질의별 paired 95% CI [−1.3, +0.9]%p)였고, 배치 64는 최대 장치 VRAM 7,007 MiB로 완주했다. 사전 규칙에 따라 **GradCache-64, chunk 4, CLIP**을 9K 후보로 고정했다.
+
+**12/07 본 학습 판정.** 배치 64의 R@1은 seed 24에서 **45.2%(−0.2%p)**, seed 25에서 **46.1%(0.0%p)**였다. R@10은 두 seed에서 **+0.5%p**였고, 최대 장치 VRAM은 **7,459 MiB**였다. 8GiB에서 학습 가능함을 확인했고 주 지표 개선은 관측되지 않아 **배치 32를 기준으로 유지**한다. [최종 결과와 로그](results/gradcache64_20261207)
+
+## 3. 시간 여유가 있을 때 soft target 한 조건
+
+- [ ] 1번에서 관련성 대리 지표의 표본 확인을 마치고, 일정에 여유가 있을 때 실행한다. Frozen CLIP text encoder로 학습 분할의 캡션 특징을 미리 계산해 배치 내 후보에 대한 soft target을 구성한다. 대각선 one-hot과 soft target을 혼합하고, 혼합 가중치·범위·정규화 및 양방향 적용 규칙을 학습 전에 고정한다. 평가에서는 사람이 확인한 라벨 또는 독립적으로 정한 관련성 기준을 우선한다.
+- [ ] seed 24, 내부 8K/1K, GradCache-32/chunk 4, 32,000쌍/1,000 updates로 후보 하나를 학습한다. 기존 `fifth_clip_s24`는 초기화·데이터 순서·증강·학습률·평가 설정이 일치함을 확인해 재사용한다. 0 혼합 계수에서 CLIP과 일치하고 full-batch 대비 GradCache gradient가 맞는지 먼저 확인한다. 공식 방식 R@1과 내부 multi-label Hit@1을 함께 비교한다.
+
+## 일정
+
+GPU 사용 가능 시간대마다 **48/64 smoke → 내부 파일럿과 `fifth` 점수 행렬 저장 → 선택한 배치의 9K seed 24 → seed 25** 순으로 진행한다. 한 장의 GPU에서 실행을 겹치지 않는다. 시간이 끝나면 체크포인트를 저장하고 다음 GPU 사용 시간에 같은 조건으로 재개한다. 점수 행렬이 준비되면 CPU 분석은 9K 학습과 병행한다.
+
+| 기간 | 완료 목표 |
+| --- | --- |
+| 12/02 | 보존된 배치 32 체크포인트의 epoch별 참고 평가 |
+| 12/03 | 배치 48/64 smoke, 내부 배치 파일럿, `fifth` 체크포인트 행렬 저장. 다음 날 학습 설정 고정 |
+| 12/04 | 선택된 큰 배치의 9K seed 24 시작. 저장 행렬로 paired 분석, 엔트로피, ECE, 모호도와 FIRE 매핑을 CPU에서 병행 |
+| 12/07 완료 | 배치 64의 두 seed 학습과 마지막 체크포인트 평가 완료 |
+| 12/08–12/17 | 재개·재시도 여유, 분석과 보고서 작성. Soft target은 일정에 여유가 있는 경우 진행 |
+| 12/18 | 공식 벤치마크와 one-to-many 분석을 포함한 최종 보고서 제출 |
+
+## 완료한 실험 기록
 
 ## 02. Debiased Contrastive Learning
 
@@ -63,9 +127,9 @@ GradCache-32 (microbatch 4) and X-Pool text-conditioned pooling remain the basel
 
 체크포인트 해시, 학습·평가 시간, 설정 대조 및 질의별 비교 집계를 결과 디렉터리에 보존했다. [실행 요약](results/fourth_caption_batch_20261202/run_summary.json) · [질의별 순위 CSV](results/fourth_caption_batch_20261202)
 
-## Third 실험 기록과 후속 논문 목록
+## Third 실험 기록
 
-01번의 두 seed 실험과 후속 파일럿을 완료했다. 03–05번은 별도 요청 후 진행한다. [공통 연구 지침](AGENTS.md) · [기존 실행 및 평가 프로토콜](README.md#third-experiment-supcon)
+01번의 두 seed 실험과 후속 파일럿을 완료했다. [공통 연구 지침](AGENTS.md) · [기존 실행 및 평가 프로토콜](README.md#third-experiment-supcon)
 
 ## 01. Supervised Contrastive Learning — 두 seed 실험 완료, 채택 보류
 
@@ -103,32 +167,34 @@ Seed 25의 10번째 배치에서 `video6853`의 두 캡션이 서로 다른 청�
 
 [논문 읽기](https://arxiv.org/abs/2004.11362)
 
-## 03. Boosting Contrastive Self-Supervised Learning With False Negative Cancellation
+## 관련 연구
+
+### 03. Boosting Contrastive Self-Supervised Learning With False Negative Cancellation
 
 WACV 2022 · 자기지도학습
 
 의미적으로 잘못 분류된 Negative를 탐지하고 처리하는 실용적인 방법.
 
-- [ ] 논문 검토 및 X-Pool 적용 설계·구현
+구현을 보류한다. 관련 후보를 찾아 negative를 제거하거나 끌어당기는 방식은 보고서에서 비교한다.
 
 [논문 읽기](https://openaccess.thecvf.com/content/WACV2022/html/Huynh_Boosting_Contrastive_Self-Supervised_Learning_With_False_Negative_Cancellation_WACV_2022_paper.html)
 
-## 04. Bayesian Negative Sampling for Recommendation
+### 04. Bayesian Negative Sampling for Recommendation
 
 ICDE 2023 · 추천 시스템
 
 Bayes' Theorem을 활용한 실제 Negative 확률 추정. 다른 도메인의 방법론을 이식한다는 연구 방향에 부합한다.
 
-- [ ] 논문 검토 및 X-Pool 적용 설계·구현
+구현을 보류한다. 적용하려면 현재 in-batch 후보와 추천 시스템의 negative sampling 사이의 대응을 별도로 설계해야 한다.
 
 [논문 읽기](https://www.computer.org/csdl/proceedings-article/icde/2023/222700a749/1PByQ69EYmI)
 
-## 05. Improved Probabilistic Image-Text Representations (PCME++)
+### 05. Improved Probabilistic Image-Text Representations (PCME++)
 
 ICLR 2024 · 확률적 임베딩
 
 임베딩을 확률분포로 확장하고 적은 연산량으로 확률적 거리를 계산하는 방법.
 
-- [ ] 논문 검토 및 X-Pool 적용 설계·구현
+확률 임베딩과 plausible-match 평가를 관련 연구로 다룬다. 이번 제출에서는 분산 head, 거리 함수 및 GradCache 캐시 확장을 후속 과제로 둔다.
 
 [논문 읽기](https://arxiv.org/abs/2305.18171)

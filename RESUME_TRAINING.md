@@ -22,6 +22,18 @@ $run = 'msrvtt9k_gradcache32_s24'
 & $py test.py --exp_name $run --videos_dir data/MSRVTT/vids --clip_model_path openai/clip-vit-base-patch32 --huggingface --dataset_name MSRVTT --msrvtt_train_file 9k --load_epoch 5 --batch_size 4 --eval_batch_size 4 --num_workers 2 --no_tensorboard
 ```
 
+## GradCache-64 학습
+
+배치 비교를 재현할 때는 batch 64, chunk 4, CLIP loss를 지정하고 seed별로 실험 이름을 분리합니다. 같은 실험을 재개할 때는 배치·chunk·seed·실험 이름을 동일하게 유지합니다.
+
+```powershell
+$seed = 24
+$run = "gradcache64_full_s$seed"
+& $py run_training_session.py --hours 7 --exp-name $run --batch-size 64 --grad-cache-chunk-size 4 --loss clip --seed $seed
+```
+
+Seed 25에서는 `$seed`를 25로 지정합니다. `global_step=14065`, `partial_epoch=false`를 확인하고 위 배치 4 평가 명령에 해당 `$run`과 `--seed $seed`를 사용합니다. [비교 결과](README.md#gradcache-64-배치-비교)
+
 ## DCL 내부 파일럿
 
 시간 제한으로 나눠 실행할 때는 `fifth_pilot.py train --arm clip --hours 0.5` 또는 `fifth_pilot.py train --arm dcl --hours 0.5`를 같은 군에서 반복합니다. 각 군은 해당 출력 폴더의 `checkpoint-last.pth`에서 재개하며, DCL은 `tau_plus=0.01`을 유지합니다. 2026년 12월 2일 파일럿은 두 군 모두 1,000 updates를 완료했고 진입 기준에 따라 9K 본 학습을 보류했습니다. [파일럿 결과](README.md#fifth-pilot)

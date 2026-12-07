@@ -21,12 +21,13 @@ from run_training_session import default_asset, select_checkpoint
 ARMS = {'A': (plan.RANDOM, 'clip'), 'B': (plan.PAIRED, 'clip'), 'C': (plan.PAIRED, 'supcon')}
 
 
-def audit(arms=ARMS):
+def audit(arms=ARMS, batch_sizes=None):
+    batch_sizes = batch_sizes or {}
     report = {}
     orders = {}
     for arm, (split, loss) in arms.items():
         config = SimpleNamespace(dataset_name='MSRVTT', msrvtt_train_file=split, input_res=224,
-                                 videos_dir='', seed=plan.SEED, batch_size=32, num_epochs=1,
+                                 videos_dir='', seed=plan.SEED, batch_size=batch_sizes.get(arm, plan.BATCH_SIZE), num_epochs=1,
                                  eval_batch_size=4, num_workers=0)
         loader = DataFactory.get_data_loader(config, 'train')
         dataset = loader.dataset.dataset
@@ -39,7 +40,8 @@ def audit(arms=ARMS):
                 or train_ids & valid_ids or (train_ids | valid_ids) & official_ids):
             raise RuntimeError('Internal split failed the video ID audit')
         order = loader.batch_sampler.order.tolist()
-        if len(loader) != plan.STEPS or sorted(order) != list(range(plan.STEPS * plan.BATCH_SIZE)):
+        expected_steps = math.ceil(plan.STEPS * plan.BATCH_SIZE / config.batch_size)
+        if len(loader) != expected_steps or sorted(order) != list(range(plan.STEPS * plan.BATCH_SIZE)):
             raise RuntimeError('Invalid pilot budget or repeated pair index')
         h = hashlib.sha256()
         for row in dataset.all_train_pairs:
@@ -65,7 +67,8 @@ def audit(arms=ARMS):
     return report
 
 
-def main(arms=ARMS, prefix='fourth', description=__doc__):
+def main(arms=ARMS, prefix='fourth', description=__doc__, batch_sizes=None):
+    batch_sizes = batch_sizes or {}
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument('mode', choices=['audit', 'smoke', 'train', 'eval'])
     parser.add_argument('--arm', choices=arms)
@@ -75,7 +78,7 @@ def main(arms=ARMS, prefix='fourth', description=__doc__):
     if not math.isfinite(args.hours) or args.hours < 0 or (args.hours and args.mode != 'train'):
         parser.error('--hours must be finite, nonnegative and used with train')
     if args.mode == 'audit':
-        print(json.dumps(audit(arms), indent=2))
+        print(json.dumps(audit(arms, batch_sizes), indent=2))
         return
     if not args.arm:
         parser.error('--arm is required for GPU runs')
@@ -83,6 +86,8 @@ def main(arms=ARMS, prefix='fourth', description=__doc__):
     if not torch.cuda.is_available():
         parser.error('CUDA is required for this pilot')
     split, loss = arms[args.arm]
+    batch_size = batch_sizes.get(args.arm, plan.BATCH_SIZE)
+    total_steps = math.ceil(plan.STEPS * plan.BATCH_SIZE / batch_size)
     smoke = args.mode == 'smoke'
     name = f'{prefix}_{args.arm}_s{plan.SEED}' + ('_smoke' if smoke else '')
     output = ROOT / 'outputs' / name
@@ -97,15 +102,16 @@ def main(arms=ARMS, prefix='fourth', description=__doc__):
         if checkpoint:
             state = torch.load(checkpoint, map_location='cpu')
             step = state['global_step']
-            if (state['training_settings']['msrvtt_train_file'], state['training_settings']['loss']) != (split, loss):
+            settings = state['training_settings']
+            if (settings['msrvtt_train_file'], settings['loss'], settings['batch_size']) != (split, loss, batch_size):
                 raise RuntimeError('Checkpoint belongs to another pilot arm')
-            finished = step == plan.STEPS and state['epoch'] == 1 and not state['partial_epoch']
+            finished = step == total_steps and state['epoch'] == 1 and not state['partial_epoch']
             del state
         else:
             finished = False
         if args.mode == 'eval':
             if not finished:
-                parser.error('Internal evaluation requires the completed 1,000-step pilot checkpoint')
+                parser.error(f'Internal evaluation requires the completed {total_steps}-step pilot checkpoint')
             log = output / 'internal_eval.log'
             if log.exists():
                 print(log.read_text(encoding='utf-8')[-600:])
@@ -123,7 +129,7 @@ def main(arms=ARMS, prefix='fourth', description=__doc__):
         elif finished or (smoke and step == 10):
             print(f'{name} already completed at step {step}')
         else:
-            result = run_training(name, 32, args.hours * 3600, 10 - step if smoke else 0, checkpoint,
+            result = run_training(name, batch_size, args.hours * 3600, 10 - step if smoke else 0, checkpoint,
                                   videos_dir=videos, clip_model_path=clip, grad_cache_chunk_size=4,
                                   check_recompute=smoke, seed=plan.SEED, loss=loss, pilot_split=split)
             print(json.dumps(result, indent=2))
