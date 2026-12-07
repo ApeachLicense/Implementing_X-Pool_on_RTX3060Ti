@@ -1,0 +1,74 @@
+{
+  "recorded_at_utc": "2026-12-07T15:43:48.393051+00:00",
+  "branch": "sixth",
+  "parent_commit": "8a02cb1455776ff7674fdc26122dadae190324d6",
+  "commit_note": "Implementation commit is the sixth-branch commit that adds this file; runs record their own HEAD.",
+  "hypothesis": "Random in-batch videos can match an anchor caption as well as its paired video (one-to-many). Giving them target mass from a frozen, video-blind caption teacher instead of treating them as full negatives improves internal text-to-video R@1 over GradCache-32 + CLIP.",
+  "loss": "soft_target",
+  "control": {
+    "experiment": "fifth_clip_s24",
+    "loss": "clip",
+    "reused": true,
+    "internal_r1_r5_r10": [
+      43.7,
+      69.0,
+      79.5
+    ]
+  },
+  "teacher": {
+    "encoder": "frozen pretrained openai/clip-vit-base-patch32 text tower (never updated, never sees video)",
+    "relevance": "rel(i,j) = mean cosine between caption i and the captions of video j, excluding caption i itself when j is caption i's own video (leave-one-out)",
+    "caption_pool": "all annotated captions of the 8,000 internal training videos only; the bank is rejected unless its video set and caption lists equal the training split",
+    "target_t2v_row_i": "(1 - alpha) * onehot(i) + alpha * softmax_j(rel(i,j) / temperature)",
+    "target_v2t_column_j": "(1 - alpha) * onehot(j) + alpha * softmax_i(rel(i,j) / temperature)",
+    "loss": "mean over rows of -sum target_t2v * log_softmax(logits, dim=1), averaged with the same for columns (dim=0); logits = X-Pool cosine * exp(logit_scale)",
+    "alpha": 0.4,
+    "temperature": 0.01,
+    "temperature_reason": "1 / pretrained CLIP logit scale (100); not tuned",
+    "alpha_reason": "fixed a priori (ALBEF pseudo-target weight); diagonal target is always >= 0.6; not tuned",
+    "in_batch_same_video": "no special case: the leave-one-out relevance gives a duplicate the same teacher score as the diagonal",
+    "inference": "unchanged; retrieval ranks the original X-Pool cosine scores"
+  },
+  "fixed_conditions": {
+    "split": "fourth-random (results/margin_pilot_20261109: 8,000 train videos / 1,000 internal validation queries)",
+    "pairs": 32000,
+    "updates": 1000,
+    "seed": 24,
+    "batch_size": 32,
+    "gradcache_chunk_size": 4,
+    "clip_lr": 1e-06,
+    "pooling_lr": 3e-05,
+    "weight_decay": 0.2,
+    "warmup_updates": 100,
+    "schedule": "cosine",
+    "precision": "FP32 with the existing TF32 setting",
+    "frames": 12,
+    "resolution": 224,
+    "initialization": "pretrained CLIP + new X-Pool pooling",
+    "order_sha256": "1393b484c5512397a025928c16b91ef7b1d1fffb94f4f9a93b3d82b016522c3b",
+    "evaluation": "internal 1,000 queries, eval batch 4, final (1,000th update) checkpoint"
+  },
+  "gates_before_training": [
+    "CPU unit/regression tests pass (alpha=0 equals CLIP bitwise; GradCache gradient equals full batch with cross-chunk duplicates and a short last chunk)",
+    "sixth_pilot.py audit: same order/exposure hash as fifth_clip_s24, teacher statistics and target samples written",
+    "10-update GPU smoke with feature-replay check, finite loss, checkpoint, VRAM within 8 GiB"
+  ],
+  "primary_metric": "internal text-to-video R@1 at update 1,000 (soft - clip, %p)",
+  "entry_criterion_for_9k": {
+    "r1_delta_min_pp": 1.0,
+    "completes_on_8gb_without_oom": true
+  },
+  "reported_regardless": [
+    "R@5",
+    "R@10",
+    "R@1 gains/losses",
+    "paired bootstrap 95% CI (100,000 draws, seed 24)",
+    "exact McNemar p",
+    "teacher audit statistics"
+  ],
+  "interpretation_notes": [
+    "One seed, exploratory screen; no claim of statistical significance.",
+    "If the audit shows little off-diagonal target mass, the candidate is close to CLIP by construction; this is reported, and alpha/temperature are not changed after seeing validation results.",
+    "Official 1K-A is used only for a later 9K run."
+  ]
+}

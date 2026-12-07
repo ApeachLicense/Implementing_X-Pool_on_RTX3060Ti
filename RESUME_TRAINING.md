@@ -34,6 +34,21 @@ $run = "gradcache64_full_s$seed"
 
 Seed 25에서는 `$seed`를 25로 지정합니다. `global_step=14065`, `partial_epoch=false`를 확인하고 위 배치 4 평가 명령에 해당 `$run`과 `--seed $seed`를 사용합니다. [비교 결과](README.md#gradcache-64-배치-비교)
 
+## Soft target 파일럿과 9K 학습
+
+파일럿은 `sixth_pilot.py train --arm soft --hours 0.5`처럼 같은 군을 반복 실행하면 `outputs/sixth_soft_s24/checkpoint-last.pth`에서 재개한다. 체크포인트에는 `α`, `τ`, 캡션 은행의 SHA-256이 저장되며, 다른 값이나 다른 은행으로는 재개를 거부한다. [실행 순서](README.md#sixth-pilot--캡션-일치도-soft-target)
+
+진입 기준을 통과해 9K로 학습할 때는 9K 학습 영상 9,000개의 캡션 은행을 따로 만든다. 내부 파일럿 은행(8,000개 영상)은 9K 분할 검사에서 거부된다. 은행은 한 번만 만들고 두 seed가 같은 파일을 쓴다.
+
+```powershell
+& $py sixth_pilot.py features --split 9k
+$seed = 24
+$run = "soft_target32_s$seed"
+& $py run_training_session.py --hours 7 --exp-name $run --batch-size 32 --grad-cache-chunk-size 4 --loss soft_target --soft-target-features outputs/sixth_caption_bank/9k_clip-vit-base-patch32.pt --seed $seed
+```
+
+Seed 25에서는 `$seed`를 25로 지정한다. `global_step=28125`, `partial_epoch=false`를 확인한 뒤 위의 배치 4 평가 명령으로 1K-A를 평가한다. 평가는 검색 점수만 쓰므로 `--loss`를 지정하지 않는다.
+
 ## DCL 내부 파일럿
 
 시간 제한으로 나눠 실행할 때는 `fifth_pilot.py train --arm clip --hours 0.5` 또는 `fifth_pilot.py train --arm dcl --hours 0.5`를 같은 군에서 반복합니다. 각 군은 해당 출력 폴더의 `checkpoint-last.pth`에서 재개하며, DCL은 `tau_plus=0.01`을 유지합니다. 2026년 12월 2일 파일럿은 두 군 모두 1,000 updates를 완료했고 진입 기준에 따라 9K 본 학습을 보류했습니다. [파일럿 결과](README.md#fifth-pilot)

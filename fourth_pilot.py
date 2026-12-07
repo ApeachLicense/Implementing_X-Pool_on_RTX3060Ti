@@ -67,13 +67,14 @@ def audit(arms=ARMS, batch_sizes=None):
     return report
 
 
-def main(arms=ARMS, prefix='fourth', description=__doc__, batch_sizes=None):
+def main(arms=ARMS, prefix='fourth', description=__doc__, batch_sizes=None, training_options=None, argv=None):
     batch_sizes = batch_sizes or {}
+    training_options = training_options or {}
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument('mode', choices=['audit', 'smoke', 'train', 'eval'])
     parser.add_argument('--arm', choices=arms)
     parser.add_argument('--hours', type=float, default=0, help='Optional train-session time limit')
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     os.chdir(ROOT)
     if not math.isfinite(args.hours) or args.hours < 0 or (args.hours and args.mode != 'train'):
         parser.error('--hours must be finite, nonnegative and used with train')
@@ -131,7 +132,8 @@ def main(arms=ARMS, prefix='fourth', description=__doc__, batch_sizes=None):
         else:
             result = run_training(name, batch_size, args.hours * 3600, 10 - step if smoke else 0, checkpoint,
                                   videos_dir=videos, clip_model_path=clip, grad_cache_chunk_size=4,
-                                  check_recompute=smoke, seed=plan.SEED, loss=loss, pilot_split=split)
+                                  check_recompute=smoke, seed=plan.SEED, loss=loss, pilot_split=split,
+                                  **training_options.get(args.arm, {}))
             print(json.dumps(result, indent=2))
             raise SystemExit(result['exit_code'])
 

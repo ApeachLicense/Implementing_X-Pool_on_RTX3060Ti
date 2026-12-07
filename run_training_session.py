@@ -48,7 +48,9 @@ def main(argv=None):
     parser.add_argument('--exp-name', default=LEGACY_EXPERIMENT)
     parser.add_argument('--resume', type=Path, help='Explicit checkpoint for a new output directory')
     parser.add_argument('--batch-size', type=int, default=4)
-    parser.add_argument('--loss', choices=('clip', 'supcon', 'dcl'), default='clip')
+    parser.add_argument('--loss', choices=('clip', 'supcon', 'dcl', 'soft_target'), default='clip')
+    parser.add_argument('--soft-target-features', type=Path,
+                        help='Caption bank for --loss soft_target (see sixth_pilot.py features)')
     chunk_modes = parser.add_mutually_exclusive_group()
     chunk_modes.add_argument('--grad-cache-chunk-size', type=int, default=0)
     chunk_modes.add_argument('--accumulation-chunk-size', type=int, default=0)
@@ -72,6 +74,15 @@ def main(argv=None):
         parser.error('Batch size must be positive and chunk size must be between 0 and batch size')
     if args.check_recompute and not args.grad_cache_chunk_size:
         parser.error('--check-recompute requires --grad-cache-chunk-size')
+    soft_target_features = None
+    if args.loss == 'soft_target':
+        if args.soft_target_features is None:
+            parser.error('--loss soft_target requires --soft-target-features')
+        soft_target_features = args.soft_target_features.expanduser().resolve()
+        if not soft_target_features.is_file():
+            parser.error(f'Caption bank not found: {soft_target_features}')
+    elif args.soft_target_features is not None:
+        parser.error('--soft-target-features requires --loss soft_target')
     if args.max_steps < 0 or args.log_step <= 0 or args.seed < 0:
         parser.error('--max-steps and --seed must be nonnegative, and --log-step must be positive')
     videos_dir = args.videos_dir.expanduser().resolve()
@@ -94,6 +105,7 @@ def main(argv=None):
         grad_cache_chunk_size=args.grad_cache_chunk_size,
         accumulation_chunk_size=args.accumulation_chunk_size,
         check_recompute=args.check_recompute, seed=args.seed, log_step=args.log_step, loss=args.loss,
+        soft_target_features=soft_target_features,
     )
 
     def session():

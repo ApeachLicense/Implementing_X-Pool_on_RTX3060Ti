@@ -48,10 +48,24 @@
 
 **12/07 본 학습 판정.** 배치 64의 R@1은 seed 24에서 **45.2%(−0.2%p)**, seed 25에서 **46.1%(0.0%p)**였다. R@10은 두 seed에서 **+0.5%p**였고, 최대 장치 VRAM은 **7,459 MiB**였다. 8GiB에서 학습 가능함을 확인했고 주 지표 개선은 관측되지 않아 **배치 32를 기준으로 유지**한다. [최종 결과와 로그](results/gradcache64_20261207)
 
-## 3. 시간 여유가 있을 때 soft target 한 조건
+## 3. 캡션 일치도 soft target 파일럿 · `sixth`
 
-- [ ] 1번에서 관련성 대리 지표의 표본 확인을 마치고, 일정에 여유가 있을 때 실행한다. Frozen CLIP text encoder로 학습 분할의 캡션 특징을 미리 계산해 배치 내 후보에 대한 soft target을 구성한다. 대각선 one-hot과 soft target을 혼합하고, 혼합 가중치·범위·정규화 및 양방향 적용 규칙을 학습 전에 고정한다. 평가에서는 사람이 확인한 라벨 또는 독립적으로 정한 관련성 기준을 우선한다.
-- [ ] seed 24, 내부 8K/1K, GradCache-32/chunk 4, 32,000쌍/1,000 updates로 후보 하나를 학습한다. 기존 `fifth_clip_s24`는 초기화·데이터 순서·증강·학습률·평가 설정이 일치함을 확인해 재사용한다. 0 혼합 계수에서 CLIP과 일치하고 full-batch 대비 GradCache gradient가 맞는지 먼저 확인한다. 공식 방식 R@1과 내부 multi-label Hit@1을 함께 비교한다.
+12/07 중간 보고 피드백에서 GradCache는 원래 학습 조건의 복원이며, 최종 보고서에는 X-Pool의 고유 한계(one-to-many 등)를 다루는 자체 개선과 검증이 필요하다는 의견을 받았다. 이에 soft target을 여유 시 항목에서 **다음 실험**으로 올린다.
+
+**가설.** 무작위 배치의 다른 영상이 질의 캡션에 정답만큼 맞는 경우가 있는데, CLIP loss는 이를 완전한 negative로 민다. 영상을 보지 않는 frozen 캡션 teacher로 그런 후보에 target 일부를 주면 GradCache-32 + CLIP보다 내부 R@1이 오른다. 설계·수식·실행 명령은 [README](README.md#sixth-pilot--캡션-일치도-soft-target), 사전 고정값과 판정 기준은 [프로토콜](results/sixth_soft_target_20261208/protocol.json)에 기록했다.
+
+**사전 고정.** 관련도는 frozen CLIP 텍스트 특징으로 계산한 질의 캡션과 후보 영상의 다른 캡션들(자기 캡션 제외) 사이 평균 cosine이다. 행·열 양방향에 `(1 − α)·one-hot + α·softmax(rel/τ)`를 적용하고 `α=0.4`, `τ=0.01`로 고정한다. 캡션 은행은 내부 학습 영상 8,000개로 제한한다. 주 지표는 1,000번째 업데이트의 내부 R@1, 진입 기준은 soft − CLIP ≥ +1.0%p와 8GiB 정상 완주다. audit에서 off-diagonal target 질량이 작게 나와도 학습 전후에 α·τ를 바꾸지 않고 CLIP에 가까운 조건이라는 한계로 보고한다.
+
+- [x] `--loss soft_target` 옵션, 캡션 은행 생성·검증(`modules/soft_target.py`), 학습 데이터 로더 연결, `sixth_pilot.py`(features·audit·smoke·train·eval), `run_training_session.py --loss soft_target --soft-target-features`, 질의 단위 비교 스크립트(`compare_pilot_scores.py`)를 구현했다.
+- [x] CPU 테스트 16개를 추가했다. `α=0`에서 CLIP과 loss·gradient가 비트 단위로 일치하고, 수동 cross-entropy와 loss·gradient가 일치하며, 청크 경계를 넘는 같은 영상과 짧은 마지막 chunk에서 full-batch와 GradCache gradient가 일치하는지 확인한다. Leave-one-out 관련도, 은행의 분할 검증(검증 영상 포함 시 거부), stub CLIP으로 9K 은행 생성, 재개 설정 검사, 명령 전달도 포함한다. 2026-12-08 Linux·Python 3.13·PyTorch 2.15 CPU에서 기존 31개와 함께 **47개 통과**(체크포인트 로딩은 `TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1`). **Windows·PyTorch 1.8.1 환경에서 재실행이 필요하다.**
+- [x] CPU audit에서 soft 군의 32,000쌍 노출 해시와 1,000배치 순서 해시가 `fifth_clip_s24`(`1393b484…`)와 일치했다. 중복 영상 행은 98/32,000으로 기존 기록과 같다.
+- [ ] `sixth_pilot.py features`로 캡션 은행을 만든다. CLIP 가중치 해시와 teacher logit scale(≈100)을 manifest에서 확인한다.
+- [ ] `sixth_pilot.py audit`로 실제 teacher 통계를 기록한다. 행별 off-diagonal target 질량 분포, teacher가 대각선이 아닌 영상을 1위로 본 행 수, 상위·무작위 표본 각 100쌍을 확인한다. 표본의 `judgement` 열은 1번의 관련성 표본 확인에 함께 쓴다.
+- [ ] RTX 3060 Ti에서 10-update smoke(재계산 검사, 유한한 loss, VRAM, 체크포인트)를 완료한다.
+- [ ] 1,000 updates 학습과 내부 평가를 완료하고, 두 군의 점수 행렬을 내보내 paired 비교를 기록한다. 기준을 넘으면 seed 24·25의 9K 본 학습을 순차 실행한다.
+- [ ] 결과와 한계를 `results/sixth_soft_target_20261208/`, README, 이 문서에 기록한다. 내부 multi-label Hit@1은 1번의 판정 결과가 있는 질의에서 함께 보고한다.
+
+**후속 후보(이번 비교와 섞지 않음).** X-Pool의 text-conditioned attention 엔트로피로 질의별 α를 조절하는 조건은 1번의 엔트로피 분석과 이 파일럿 결과를 본 뒤 별도 ablation으로 정의한다.
 
 ## 일정
 
@@ -63,7 +77,8 @@ GPU 사용 가능 시간대마다 **48/64 smoke → 내부 파일럿과 `fifth` 
 | 12/03 | 배치 48/64 smoke, 내부 배치 파일럿, `fifth` 체크포인트 행렬 저장. 다음 날 학습 설정 고정 |
 | 12/04 | 선택된 큰 배치의 9K seed 24 시작. 저장 행렬로 paired 분석, 엔트로피, ECE, 모호도와 FIRE 매핑을 CPU에서 병행 |
 | 12/07 완료 | 배치 64의 두 seed 학습과 마지막 체크포인트 평가 완료 |
-| 12/08–12/17 | 재개·재시도 여유, 분석과 보고서 작성. Soft target은 일정에 여유가 있는 경우 진행 |
+| 12/08–12/09 | `sixth` 캡션 은행·audit·smoke, soft target 1,000-update 파일럿과 paired 비교 |
+| 12/10–12/17 | 진입 기준 통과 시 soft target 9K seed 24 → 25. 재개·재시도 여유, 분석과 보고서 작성 |
 | 12/18 | 공식 벤치마크와 one-to-many 분석을 포함한 최종 보고서 제출 |
 
 ## 완료한 실험 기록

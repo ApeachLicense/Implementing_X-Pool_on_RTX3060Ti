@@ -18,6 +18,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('experiment', choices=(
         'fifth_clip_s24', 'fifth_dcl_s24', 'batch_pilot_b48_s24', 'batch_pilot_b64_s24',
+        'sixth_soft_s24',
     ))
     parser.add_argument('destination', type=Path)
     args = parser.parse_args()

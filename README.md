@@ -15,6 +15,45 @@ RTX 3060 Ti 8GiB에서 X-Pool의 공식 평가 재현, 시간 제한 학습과 �
 
 배치 64는 OOM 없이 완료했고 평균 R@1/R@5/R@10 차이는 **−0.10/−0.30/+0.50%p**였다. 두 seed의 학습 시간 합계는 배치 64에서 **44시간 50분**, 배치 32에서 **43시간 16분**이었다. 이 비교에서 배치 64는 업데이트 한 번에 더 많은 후보를 대조하고 같은 데이터 노출량에서 업데이트를 더 적게 수행했다. 주 지표 R@1을 기준으로 GradCache-32 + CLIP을 유지한다. 배치 64의 최고 R@1은 46.1%였고, 공식 체크포인트의 46.9%는 별도 선택 절차로 얻은 참고값이다. [선택 절차와 참고표](TODO.md#0-공식-469의-평가-조건) · [실행 요약과 로그](results/gradcache64_20261207) · [학습·재개 명령](RESUME_TRAINING.md#gradcache-64-학습)
 
+## Sixth pilot — 캡션 일치도 soft target
+
+MSR-VTT는 영상마다 캡션이 약 20개다. 무작위 배치의 다른 영상이 질의 캡션에 정답 영상만큼 맞을 수 있는데, CLIP loss는 그 영상에 target을 전혀 주지 않는다(one-to-many). 이 파일럿은 **영상을 보지 않고 학습되지도 않는 사전학습 CLIP 텍스트 인코더**를 teacher로 써서, 배치 안 후보 영상의 다른 캡션들과 질의 캡션이 얼마나 일치하는지에 따라 target 일부를 나눠 준다. [실험 계획](TODO.md#3-캡션-일치도-soft-target-파일럿--sixth) · [사전 프로토콜](results/sixth_soft_target_20261208/protocol.json)
+
+```text
+rel(i, j) = mean cos(f(caption i), f(c)),  c ∈ captions(video j), c ≠ caption i
+T_t2v[i, :] = (1 − α)·onehot(i) + α·softmax_j(rel(i, j) / τ)
+T_v2t[:, j] = (1 − α)·onehot(j) + α·softmax_i(rel(i, j) / τ)
+L = ½ [ CE(T_t2v, softmax_row(s·cos)) + CE(T_v2t, softmax_col(s·cos)) ]
+```
+
+- `α = 0.4`, `τ = 0.01`(사전학습 CLIP logit scale 100의 역수)을 학습 전에 고정했다. 대각선 target은 항상 0.6 이상이다. `α = 0`이면 기존 CLIP 구현을 그대로 호출한다.
+- 자기 캡션은 자기 영상의 평균에서 뺀다(leave-one-out). 배치 안에 같은 영상이 겹치면 대각선과 같은 teacher 점수를 받는다.
+- 캡션 은행은 내부 학습 영상 8,000개의 캡션만 담는다. 학습 분할과 영상 목록·캡션 목록이 다르면 로딩 단계에서 거부한다. 검증 캡션은 target에 들어가지 않는다.
+- teacher 특징은 미리 계산한 값이라 gradient 경로와 GPU 메모리를 늘리지 않는다. GradCache는 전체 배치 32의 target으로 loss를 한 번 계산한다. 검색 점수와 평가는 바뀌지 않는다.
+- Soft target은 학습 loss 전용이다. 학습 중 평가(`evals_per_epoch>0`)의 검증 loss 계산은 지원하지 않으며, 기존 실행기는 학습 중 평가를 끈다. 학습 데이터 작업자마다 캡션 은행(약 165 MiB)을 복사하므로 RAM 사용량이 늘어난다.
+- 대조군은 기존 `fifth_clip_s24`다. CPU audit에서 두 군의 32,000쌍 노출·1,000배치 순서 해시가 일치함을 확인했다.
+
+저장소 루트의 PowerShell에서 순서대로 실행한다. `features`는 CLIP 텍스트 특징을 한 번 계산해 `outputs/sixth_caption_bank/`에 저장한다(약 16만 캡션). `audit`는 GPU 없이 순서를 대조하고, 실제 1,000배치의 teacher 통계와 off-diagonal target 표본 CSV를 `results/sixth_soft_target_20261208/teacher_audit/`에 쓴다. 표본 CSV의 `judgement` 열은 관련성 표본 확인에 사용한다.
+
+```powershell
+$py = '..\xpool\.venv\Scripts\python.exe'
+& $py -m unittest discover -s tests -v
+& $py sixth_pilot.py features
+& $py sixth_pilot.py audit
+& $py sixth_pilot.py smoke --arm soft
+```
+
+Smoke의 종료 코드, 재계산 검사, 유한한 loss, VRAM, 체크포인트를 확인한 뒤 학습·평가한다. `--hours`로 나눠 실행하면 같은 명령으로 재개한다.
+
+```powershell
+& $py sixth_pilot.py train --arm soft
+& $py sixth_pilot.py eval --arm soft
+& $py export_pilot_scores.py sixth_soft_s24 outputs/scores/sixth_soft_s24.npz
+& $py compare_pilot_scores.py outputs/scores/fifth_clip_s24.npz outputs/scores/sixth_soft_s24.npz --output results/sixth_soft_target_20261208/paired_comparison.json
+```
+
+9K 본 학습용 은행과 명령은 [재개 문서](RESUME_TRAINING.md#soft-target-파일럿과-9k-학습)에 있다. `fifth_clip_s24`의 점수 파일이 없으면 `export_pilot_scores.py fifth_clip_s24 outputs/scores/fifth_clip_s24.npz`로 먼저 만든다. 비교 결과에는 R@1/5/10 차이, R@1 개선·하락 질의 수, 질의 단위 paired bootstrap 95% CI(100,000회, seed 24)와 exact McNemar p가 들어간다. 9K 본 학습 진입 기준은 이전 파일럿과 같은 **R@1 +1.0%p 이상, 8GiB 정상 완주**다.
+
 ## Fifth pilot
 
 Chuang et al.의 DCL Fig. 3에서 positive 샘플 하나를 쓰는 식을 X-Pool의 양방향 loss에 적용한다. 배치 크기 `B`에서 한 질의당 `N = B - 1`개 비교 후보의 지수 합을 `U`, 대각선 positive의 지수 항을 `P`, 기존 CLIP의 logit scale을 `s`로 두고 아래 식을 적용한다.

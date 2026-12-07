@@ -6,7 +6,8 @@ import random
 
 import numpy as np
 import torch
-from config.base_config import DEFAULT_DCL_TAU_PLUS
+from config.base_config import (DEFAULT_DCL_TAU_PLUS, DEFAULT_SOFT_TARGET_ALPHA,
+                                DEFAULT_SOFT_TARGET_TEMPERATURE)
 
 
 RESUME_SETTINGS = (
@@ -15,6 +16,7 @@ RESUME_SETTINGS = (
     'grad_cache_chunk_size', 'accumulation_chunk_size', 'eval_batch_size', 'num_epochs',
     'clip_lr', 'noclip_lr', 'weight_decay', 'warmup_proportion', 'seed',
     'num_mha_heads', 'transformer_dropout', 'dcl_tau_plus',
+    'soft_target_alpha', 'soft_target_temperature', 'soft_target_features_sha256',
 )
 
 # Checkpoints from before these modes were added used an ordinary full-batch loss.
@@ -22,6 +24,9 @@ RESUME_DEFAULTS = {
     'grad_cache_chunk_size': 0,
     'accumulation_chunk_size': 0,
     'dcl_tau_plus': DEFAULT_DCL_TAU_PLUS,
+    'soft_target_alpha': DEFAULT_SOFT_TARGET_ALPHA,
+    'soft_target_temperature': DEFAULT_SOFT_TARGET_TEMPERATURE,
+    'soft_target_features_sha256': None,
 }
 
 

@@ -25,7 +25,8 @@ def write_json(path, value):
 def training_command(name, batch_size, seconds, steps, resume=None, *,
                      videos_dir="data/MSRVTT/vids", clip_model_path=None,
                      grad_cache_chunk_size=0, accumulation_chunk_size=0,
-                     check_recompute=False, seed=24, log_step=100, loss='clip', pilot_split=None):
+                     check_recompute=False, seed=24, log_step=100, loss='clip', pilot_split=None,
+                     soft_target_features=None, soft_target_alpha=None, soft_target_temperature=None):
     command = [
         sys.executable, "-u", "train.py", f"--exp_name={name}",
         f"--videos_dir={videos_dir}", "--dataset_name=MSRVTT", f"--msrvtt_train_file={pilot_split or '9k'}",
@@ -45,6 +46,16 @@ def training_command(name, batch_size, seconds, steps, resume=None, *,
         command.append(f'--clip_model_path={clip_model_path}')
     if check_recompute:
         command.append('--grad_cache_check_recompute')
+    if loss == 'soft_target':
+        if soft_target_features is None:
+            raise ValueError('--loss soft_target requires a caption bank')
+        command.append(f'--soft_target_features={soft_target_features}')
+        if soft_target_alpha is not None:
+            command.append(f'--soft_target_alpha={soft_target_alpha}')
+        if soft_target_temperature is not None:
+            command.append(f'--soft_target_temperature={soft_target_temperature}')
+    elif soft_target_features is not None:
+        raise ValueError('A caption bank is only used with --loss soft_target')
     return command
 
 

@@ -15,6 +15,7 @@ from torch.utils.data import Dataset
 from config.base_config import Config
 from datasets.video_capture import VideoCapture
 from datasets import fourth_pilot
+from modules.soft_target import CaptionBank
 
 
 class MSRVTTDataset(Dataset):
@@ -49,6 +50,7 @@ class MSRVTTDataset(Dataset):
                 self.train_vids = train_df['video_id'].unique()
             self._compute_vid2caption()
             self._construct_all_train_pairs()
+            self.caption_bank = self._load_caption_bank(config)
         else:
             self.test_df = pd.read_csv(test_csv)
 
@@ -63,11 +65,23 @@ class MSRVTTDataset(Dataset):
         if self.img_transforms is not None:
             imgs = self.img_transforms(imgs)
 
-        return {
+        item = {
             'video_id': video_id,
             'video': imgs,
             'text': caption,
         }
+        if self.split_type == 'train' and self.caption_bank is not None:
+            item.update(self.caption_bank.fields(video_id, caption))
+        return item
+
+    def _load_caption_bank(self, config):
+        """Frozen caption features for --loss soft_target; None for every other loss."""
+        path = getattr(config, 'soft_target_features', None)
+        if getattr(config, 'loss', 'clip') != 'soft_target' or not path:
+            return None
+        bank = CaptionBank.load(path)
+        bank.check_split(self.vid2caption, self.train_vids)
+        return bank
 
     
     def __len__(self):

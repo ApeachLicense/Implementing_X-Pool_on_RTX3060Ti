@@ -2,7 +2,9 @@ import math
 import torch.nn as nn
 import torch
 import torch.nn.functional as F
-from config.base_config import Config, DEFAULT_DCL_TAU_PLUS
+from config.base_config import (Config, DEFAULT_DCL_TAU_PLUS, DEFAULT_SOFT_TARGET_ALPHA,
+                                DEFAULT_SOFT_TARGET_TEMPERATURE)
+from modules.soft_target import batch_relevance, soft_targets
 
 class CLIPLoss(nn.Module):
     def __init__(self):
@@ -118,10 +120,46 @@ class DebiasedCLIPLoss(CLIPLoss):
         return (self._direction(logits, scale, diagonal) + self._direction(logits.T, scale, diagonal)) / 2
 
 
+class SoftTargetCLIPLoss(CLIPLoss):
+    """Symmetric CLIP loss with caption-agreement soft targets (see modules/soft_target.py).
+
+    target = (1 - alpha) * one-hot diagonal + alpha * frozen-text-teacher softmax,
+    applied to rows (text-to-video) and columns (video-to-text). The teacher only
+    uses precomputed features, so it adds no gradient path and no GPU memory.
+    Retrieval still ranks the unmodified X-Pool cosine similarities.
+    alpha = 0 delegates to the original implementation exactly.
+    """
+    def __init__(self, alpha=DEFAULT_SOFT_TARGET_ALPHA, temperature=DEFAULT_SOFT_TARGET_TEMPERATURE):
+        super().__init__()
+        if not 0 <= alpha < 1:
+            raise ValueError('Soft-target alpha must be in [0, 1)')
+        if not (math.isfinite(temperature) and temperature > 0):
+            raise ValueError('Soft-target temperature must be finite and positive')
+        self.alpha = float(alpha)
+        self.temperature = float(temperature)
+
+    def forward(self, sims, logit_scale, relevance=None):
+        if sims.ndim != 2 or sims.shape[0] != sims.shape[1] or sims.shape[0] == 0:
+            raise ValueError('Soft targets require a nonempty square paired similarity matrix')
+        if self.alpha == 0:
+            return super().forward(sims, logit_scale)
+        if relevance is None or relevance.shape != sims.shape:
+            raise ValueError('Soft targets require a relevance matrix shaped like sims')
+        target_t2v, target_v2t = soft_targets(relevance.detach().to(sims.dtype), self.alpha, self.temperature)
+        logits = sims * logit_scale.exp()
+        t2v = -(target_t2v * F.log_softmax(logits, dim=1)).sum(dim=1).mean()
+        v2t = -(target_v2t * F.log_softmax(logits, dim=0)).sum(dim=0).mean()
+        return (t2v + v2t) / 2.0
+
+
 def paired_loss(loss_fn, sims, logit_scale, data):
-    """Pass metadata only to SupCon; preserve existing two-argument losses."""
+    """Pass metadata only to losses that need it; preserve two-argument losses."""
     if isinstance(loss_fn, SupConCLIPLoss):
         return loss_fn(sims, logit_scale, video_ids=data.get('video_id'))
+    if isinstance(loss_fn, SoftTargetCLIPLoss):
+        if loss_fn.alpha == 0:
+            return loss_fn(sims, logit_scale)
+        return loss_fn(sims, logit_scale, batch_relevance(data, device=sims.device, dtype=sims.dtype))
     return loss_fn(sims, logit_scale)
 
 
@@ -134,5 +172,9 @@ class LossFactory:
             return SupConCLIPLoss()
         elif config.loss == 'dcl':
             return DebiasedCLIPLoss(getattr(config, 'dcl_tau_plus', DEFAULT_DCL_TAU_PLUS))
+        elif config.loss == 'soft_target':
+            return SoftTargetCLIPLoss(
+                getattr(config, 'soft_target_alpha', DEFAULT_SOFT_TARGET_ALPHA),
+                getattr(config, 'soft_target_temperature', DEFAULT_SOFT_TARGET_TEMPERATURE))
         else:
             raise ValueError(f'Unknown loss: {config.loss}')

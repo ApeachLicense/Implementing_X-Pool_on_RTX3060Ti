@@ -3,6 +3,9 @@ from abc import abstractmethod, ABC
 
 HF_CLIP_MODEL = 'openai/clip-vit-base-patch32'
 DEFAULT_DCL_TAU_PLUS = 0.01
+# Sixth pilot: fixed before training (see results/sixth_soft_target_20261208/protocol.json).
+DEFAULT_SOFT_TARGET_ALPHA = 0.4
+DEFAULT_SOFT_TARGET_TEMPERATURE = 0.01
 
 
 class Config(ABC):
@@ -35,6 +38,10 @@ class Config(ABC):
 
         self.loss = args.loss
         self.dcl_tau_plus = args.dcl_tau_plus
+        self.soft_target_alpha = args.soft_target_alpha
+        self.soft_target_temperature = args.soft_target_temperature
+        self.soft_target_features = args.soft_target_features
+        self.soft_target_features_sha256 = args.soft_target_features_sha256
         self.clip_lr = args.clip_lr
         self.noclip_lr = args.noclip_lr
         self.batch_size = args.batch_size
