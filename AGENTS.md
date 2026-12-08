@@ -7,6 +7,7 @@
 - 먼저 `README.md`, `TODO.md`, `RESUME_TRAINING.md`를 읽고 현재 branch, HEAD, working tree 및 기존 결과를 확인한다.
 - `AGENTS.md`는 공통 연구 원칙, `README.md`는 구현/실행/평가 프로토콜, `TODO.md`는 현재 작업과 후속 연구 목록, `RESUME_TRAINING.md`는 체크포인트 재개 절차의 기준이다.
 - 사용자가 지정한 방법론만 진행한다. 배치 64의 평균 R@1 차이는 −0.1%p였고, GradCache-32 + CLIP을 기준으로 유지한다. `sixth`에서 캡션 일치도 soft target 파일럿을 완료했다. 내부 R@1 차이는 −1.4%p였고 D1 규칙에 따라 GPU 학습을 종료했다. 남은 분석과 보고서는 최종 과제 계획을 따른다. [최종 과제 계획](TODO.md) · [soft target 결과](results/sixth_soft_target_20261208/run_summary.json)
+- `seventh`에서는 저장된 두 모델의 순위와 confidence를 사용해 같은 내부 표본의 단일·다중 정답 Hit@1을 비교한다. 프레임 판정자에게 모델, 후보 캡션, 모호도와 채점 키를 가린다. [판정 절차](README.md#seventh--다중-정답-평가)
 - 사용자가 지정한 브랜치에서만 변경한다. `main`이나 기존 백업 브랜치를 수정·병합하지 않는다. 사용자의 기존 변경사항을 되돌리거나 덮어쓰지 않는다. 커밋/푸시는 요청된 범위에서만 수행한다.
 - 문서와 코드, 실제 실험 기록이 충돌하면 임의로 설정을 변경하지 말고 근거와 불일치를 보고한다. 명령을 실행하기 전에 해당 코드의 실제 옵션을 확인한다.
 
