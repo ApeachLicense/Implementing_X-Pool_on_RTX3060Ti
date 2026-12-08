@@ -1,0 +1,81 @@
+{
+  "alpha": 0.4,
+  "temperature": 0.01,
+  "batches": 1000,
+  "rows": 32000,
+  "relevance_diagonal": {
+    "mean": 0.783100684773177,
+    "p50": 0.7914894223213196,
+    "p90": 0.8596412539482117,
+    "p99": 0.9034801125526428,
+    "max": 0.9530069231987
+  },
+  "relevance_off_diagonal": {
+    "mean": 0.6684530918926673,
+    "p50": 0.6774333715438843,
+    "p90": 0.7617799043655396,
+    "p99": 0.8156487345695496,
+    "max": 0.9558693766593933
+  },
+  "rows_with_in_batch_duplicate_video": 98,
+  "duplicate_video_t2v_target_mass": {
+    "mean": 0.1446809453529048,
+    "p50": 0.19487401843070984,
+    "p90": 0.1999874860048294,
+    "p99": 0.1999998539686203,
+    "max": 0.20000000298023224
+  },
+  "off_diagonal_pairs_with_t2v_target_ge_0.01": 53008,
+  "g0_t2v_share_off_diagonal_mass_ge_0.05": {
+    "0.01": 0.45771875,
+    "0.02": 0.7044375,
+    "0.03": 0.8940625,
+    "0.05": 0.99378125,
+    "0.07": 0.9994375,
+    "0.1": 1.0
+  },
+  "t2v_off_diagonal_target_mass": {
+    "mean": 0.13184494965150953,
+    "p50": 0.02915900945663452,
+    "p90": 0.3964138627052307,
+    "p99": 0.3999956250190735,
+    "max": 0.3999999761581421
+  },
+  "t2v_rows_off_diagonal_mass_ge": {
+    "0.01": 0.57875,
+    "0.05": 0.45771875,
+    "0.1": 0.39759375,
+    "0.2": 0.3218125
+  },
+  "t2v_teacher_argmax_not_paired": 9141,
+  "v2t_off_diagonal_target_mass": {
+    "mean": 0.17527796341851354,
+    "p50": 0.12171077728271484,
+    "p90": 0.3993484377861023,
+    "p99": 0.3999999761581421,
+    "max": 0.3999999761581421
+  },
+  "v2t_rows_off_diagonal_mass_ge": {
+    "0.01": 0.7140625,
+    "0.05": 0.589875,
+    "0.1": 0.5234375,
+    "0.2": 0.43375
+  },
+  "v2t_teacher_argmax_not_paired": 12513,
+  "g0_selected_temperature": 0.01,
+  "caption_bank_sha256": "fe452818e275ccf51ff11a5219f4b7e62f9b0d2f3d4b360668df4ca11d2b2b25",
+  "caption_bank_metadata": {
+    "split": "fourth-random",
+    "videos": 8000,
+    "clip_model": "openai/clip-vit-base-patch32",
+    "clip_weights_sha256": "a63082132ba4f97a80bea76823f544493bffa8082296d62d71581a4feff1576f",
+    "teacher_logit_scale": 100.0,
+    "device": "cuda:0",
+    "tf32": false,
+    "encode_batch_size": 256,
+    "torch": "1.8.1+cu111",
+    "python": "3.9.18",
+    "created_at_utc": "2026-12-08T04:36:57.194217+00:00"
+  },
+  "sample_rule": "top 100 t2v targets, plus 100 sampled with random.Random(24) from the other pairs with target >= 0.01"
+}

@@ -1,0 +1,351 @@
+{
+  "queries": 1000,
+  "seed": 24,
+  "tfidf_cosine_threshold": 0.3,
+  "ambiguity": "count of other gallery videos with any training-independent reference caption above threshold",
+  "fifth_clip_s24_scores": {
+    "temperature_fit_by_fold": [
+      1.10774010179846,
+      1.08978903626339
+    ],
+    "raw": {
+      "ece": 0.03939280267521242,
+      "bins": [
+        {
+          "bin": 0,
+          "n": 79,
+          "confidence": 0.07179640756866243,
+          "accuracy": 0.06329113924050633
+        },
+        {
+          "bin": 1,
+          "n": 159,
+          "confidence": 0.14801492260883375,
+          "accuracy": 0.11949685534591195
+        },
+        {
+          "bin": 2,
+          "n": 160,
+          "confidence": 0.2444291107687402,
+          "accuracy": 0.28125
+        },
+        {
+          "bin": 3,
+          "n": 103,
+          "confidence": 0.3441924088976608,
+          "accuracy": 0.23300970873786409
+        },
+        {
+          "bin": 4,
+          "n": 80,
+          "confidence": 0.4490814601475379,
+          "accuracy": 0.3875
+        },
+        {
+          "bin": 5,
+          "n": 93,
+          "confidence": 0.5478933210617749,
+          "accuracy": 0.5483870967741935
+        },
+        {
+          "bin": 6,
+          "n": 66,
+          "confidence": 0.6483628315100365,
+          "accuracy": 0.6515151515151515
+        },
+        {
+          "bin": 7,
+          "n": 68,
+          "confidence": 0.752266245693507,
+          "accuracy": 0.6470588235294118
+        },
+        {
+          "bin": 8,
+          "n": 57,
+          "confidence": 0.856165177518297,
+          "accuracy": 0.8421052631578947
+        },
+        {
+          "bin": 9,
+          "n": 135,
+          "confidence": 0.9682025369624143,
+          "accuracy": 0.9407407407407408
+        }
+      ]
+    },
+    "out_of_fold": {
+      "ece": 0.022458967040466207,
+      "bins": [
+        {
+          "bin": 0,
+          "n": 117,
+          "confidence": 0.07133206232641214,
+          "accuracy": 0.05982905982905983
+        },
+        {
+          "bin": 1,
+          "n": 185,
+          "confidence": 0.15252879727897958,
+          "accuracy": 0.1945945945945946
+        },
+        {
+          "bin": 2,
+          "n": 157,
+          "confidence": 0.24777627109140363,
+          "accuracy": 0.267515923566879
+        },
+        {
+          "bin": 3,
+          "n": 80,
+          "confidence": 0.35044352816537916,
+          "accuracy": 0.325
+        },
+        {
+          "bin": 4,
+          "n": 100,
+          "confidence": 0.4517512076144743,
+          "accuracy": 0.47
+        },
+        {
+          "bin": 5,
+          "n": 76,
+          "confidence": 0.5464879073321324,
+          "accuracy": 0.5526315789473685
+        },
+        {
+          "bin": 6,
+          "n": 65,
+          "confidence": 0.6482410987428874,
+          "accuracy": 0.676923076923077
+        },
+        {
+          "bin": 7,
+          "n": 52,
+          "confidence": 0.7445251507277832,
+          "accuracy": 0.7692307692307693
+        },
+        {
+          "bin": 8,
+          "n": 54,
+          "confidence": 0.8459897777175219,
+          "accuracy": 0.7962962962962963
+        },
+        {
+          "bin": 9,
+          "n": 114,
+          "confidence": 0.9642801006045355,
+          "accuracy": 0.9649122807017544
+        }
+      ]
+    },
+    "gap_slope": {
+      "slope": -0.00045452047423283603,
+      "bootstrap_95ci": [
+        -0.0009140228838333056,
+        7.944061523603013e-07
+      ],
+      "bootstrap_draws": 10000
+    },
+    "ambiguity_tertiles": [
+      {
+        "queries": 334,
+        "accuracy": 0.5898203592814372,
+        "confidence": 0.5437709609933663,
+        "accuracy_minus_confidence": 0.04604939828807083,
+        "min_other_videos": 0,
+        "max_other_videos": 8
+      },
+      {
+        "queries": 333,
+        "accuracy": 0.4594594594594595,
+        "confidence": 0.4619496377218888,
+        "accuracy_minus_confidence": -0.0024901782624294137,
+        "min_other_videos": 8,
+        "max_other_videos": 29
+      },
+      {
+        "queries": 333,
+        "accuracy": 0.26126126126126126,
+        "confidence": 0.2739395366687505,
+        "accuracy_minus_confidence": -0.012678275407489227,
+        "min_other_videos": 29,
+        "max_other_videos": 307
+      }
+    ]
+  },
+  "sixth_soft_s24_scores": {
+    "temperature_fit_by_fold": [
+      0.7584149302856684,
+      0.741632505973918
+    ],
+    "raw": {
+      "ece": 0.1277539387626407,
+      "bins": [
+        {
+          "bin": 0,
+          "n": 271,
+          "confidence": 0.060855229383574426,
+          "accuracy": 0.14391143911439114
+        },
+        {
+          "bin": 1,
+          "n": 231,
+          "confidence": 0.1455105790231277,
+          "accuracy": 0.2510822510822511
+        },
+        {
+          "bin": 2,
+          "n": 133,
+          "confidence": 0.24386481770858567,
+          "accuracy": 0.38345864661654133
+        },
+        {
+          "bin": 3,
+          "n": 97,
+          "confidence": 0.3498226969398972,
+          "accuracy": 0.5670103092783505
+        },
+        {
+          "bin": 4,
+          "n": 66,
+          "confidence": 0.44350300606727366,
+          "accuracy": 0.6212121212121212
+        },
+        {
+          "bin": 5,
+          "n": 50,
+          "confidence": 0.5501779872500298,
+          "accuracy": 0.8
+        },
+        {
+          "bin": 6,
+          "n": 47,
+          "confidence": 0.6554523881311302,
+          "accuracy": 0.8297872340425532
+        },
+        {
+          "bin": 7,
+          "n": 28,
+          "confidence": 0.7543386499952557,
+          "accuracy": 0.9285714285714286
+        },
+        {
+          "bin": 8,
+          "n": 36,
+          "confidence": 0.8522319382982881,
+          "accuracy": 0.9444444444444444
+        },
+        {
+          "bin": 9,
+          "n": 41,
+          "confidence": 0.9606423409255122,
+          "accuracy": 0.975609756097561
+        }
+      ]
+    },
+    "out_of_fold": {
+      "ece": 0.028875279548063144,
+      "bins": [
+        {
+          "bin": 0,
+          "n": 117,
+          "confidence": 0.06903840602871557,
+          "accuracy": 0.10256410256410256
+        },
+        {
+          "bin": 1,
+          "n": 198,
+          "confidence": 0.14857223204867537,
+          "accuracy": 0.16161616161616163
+        },
+        {
+          "bin": 2,
+          "n": 144,
+          "confidence": 0.24483016935870663,
+          "accuracy": 0.24305555555555555
+        },
+        {
+          "bin": 3,
+          "n": 107,
+          "confidence": 0.3465984241496926,
+          "accuracy": 0.308411214953271
+        },
+        {
+          "bin": 4,
+          "n": 89,
+          "confidence": 0.44379052220888676,
+          "accuracy": 0.39325842696629215
+        },
+        {
+          "bin": 5,
+          "n": 68,
+          "confidence": 0.5421683025840317,
+          "accuracy": 0.6176470588235294
+        },
+        {
+          "bin": 6,
+          "n": 67,
+          "confidence": 0.6538282700518954,
+          "accuracy": 0.746268656716418
+        },
+        {
+          "bin": 7,
+          "n": 53,
+          "confidence": 0.7385046463485323,
+          "accuracy": 0.7358490566037735
+        },
+        {
+          "bin": 8,
+          "n": 52,
+          "confidence": 0.8537749487196046,
+          "accuracy": 0.8269230769230769
+        },
+        {
+          "bin": 9,
+          "n": 105,
+          "confidence": 0.9650663063800163,
+          "accuracy": 0.9714285714285714
+        }
+      ]
+    },
+    "gap_slope": {
+      "slope": -0.0005063690592667208,
+      "bootstrap_95ci": [
+        -0.0009662889428890649,
+        -4.147701582620882e-05
+      ],
+      "bootstrap_draws": 10000
+    },
+    "ambiguity_tertiles": [
+      {
+        "queries": 334,
+        "accuracy": 0.5598802395209581,
+        "confidence": 0.528672985473123,
+        "accuracy_minus_confidence": 0.031207254047834962,
+        "min_other_videos": 0,
+        "max_other_videos": 8
+      },
+      {
+        "queries": 333,
+        "accuracy": 0.46846846846846846,
+        "confidence": 0.4522513856328343,
+        "accuracy_minus_confidence": 0.016217082835634156,
+        "min_other_videos": 8,
+        "max_other_videos": 29
+      },
+      {
+        "queries": 333,
+        "accuracy": 0.24024024024024024,
+        "confidence": 0.26336391460806846,
+        "accuracy_minus_confidence": -0.023123674367828216,
+        "min_other_videos": 29,
+        "max_other_videos": 307
+      }
+    ]
+  },
+  "candidate_minus_control_r1_by_ambiguity": [
+    -2.9940119760479056,
+    0.9009009009008973,
+    -2.102102102102102
+  ]
+}

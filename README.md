@@ -33,23 +33,33 @@ L = ½ [ CE(T_t2v, softmax_row(s·cos)) + CE(T_v2t, softmax_col(s·cos)) ]
 - Soft target은 학습 loss 전용이다. 학습 중 평가(`evals_per_epoch>0`)의 검증 loss 계산은 지원하지 않으며, 기존 실행기는 학습 중 평가를 끈다. 학습 데이터 작업자마다 캡션 은행(약 165 MiB)을 복사하므로 RAM 사용량이 늘어난다.
 - 대조군은 기존 `fifth_clip_s24`다. CPU audit에서 두 군의 32,000쌍 노출·1,000배치 순서 해시가 일치함을 확인했다.
 
-저장소 루트의 PowerShell에서 순서대로 실행한다. `features`는 CLIP 텍스트 특징을 한 번 계산해 `outputs/sixth_caption_bank/`에 저장한다(약 16만 캡션). `audit`는 GPU 없이 순서를 대조하고, 실제 1,000배치의 teacher 통계와 off-diagonal target 표본 CSV를 `results/sixth_soft_target_20261208/teacher_audit/`에 쓴다. 표본 CSV의 `judgement` 열은 관련성 표본 확인에 사용한다.
+**파일럿 결과 (2026-12-08, seed 24).** RTX 3060 Ti 8GiB에서 soft target의 1,000 updates를 48분 25초에 완료했다. 최대 장치 VRAM은 6,945 MiB였고, 대조군의 1,000회 학습률 기록과 일치했다.
+
+| 평가 | CLIP R@1 / R@5 / R@10 | Soft target R@1 / R@5 / R@10 | Soft − CLIP (%p) |
+| --- | --- | --- | --- |
+| 내부 검증 1,000개 질의 | 43.7 / 69.0 / 79.5 | 42.3 / 68.2 / 79.2 | −1.4 / −0.8 / −0.3 |
+| 공식 1K-A 보조 평가 (동일 1,000-update 체크포인트) | 41.3 / 67.5 / 78.6 | 40.4 / 65.8 / 77.2 | −0.9 / −1.7 / −1.4 |
+
+내부 R@1에서 34개 질의를 새로 맞혔고 48개를 놓쳤다. 차이의 paired bootstrap 95% CI는 **[−3.2, +0.4]%p**, exact McNemar는 **p=0.151**이었다. 사전 중단 규칙(Δ ≤ 0)에 따라 P2와 9K 학습을 종료 경로에서 제외했다. 신뢰구간은 두 고정 체크포인트에서의 질의 간 변동을 나타낸다. [실행 요약](results/sixth_soft_target_20261208/run_summary.json) · [질의별 비교](results/sixth_soft_target_20261208/paired_comparison.json)
+
+저장소 루트의 PowerShell에서 순서대로 실행한다. `features`는 CLIP 텍스트 특징을 한 번 계산해 `outputs/sixth_caption_bank/`에 저장한다(약 16만 캡션). `audit`는 GPU 없이 순서를 대조하고, 실제 1,000배치의 teacher 통계와 off-diagonal target 표본 CSV를 지정한 경로에 쓴다. 표본 CSV의 `judgement` 열은 관련성 표본 확인에 사용한다.
 
 ```powershell
 $py = '..\xpool\.venv\Scripts\python.exe'
 & $py -m unittest discover -s tests -v
 & $py sixth_pilot.py features
-& $py sixth_pilot.py audit
-& $py sixth_pilot.py smoke --arm soft
+& $py sixth_pilot.py audit --output-dir outputs/sixth_teacher_audit
+$tau = (Get-Content outputs/sixth_teacher_audit/summary.json -Raw | ConvertFrom-Json).g0_selected_temperature
+& $py sixth_pilot.py smoke --arm soft --temperature $tau
 ```
 
 Smoke의 종료 코드, 재계산 검사, 유한한 loss, VRAM, 체크포인트를 확인한 뒤 학습·평가한다. `--hours`로 나눠 실행하면 같은 명령으로 재개한다.
 
 ```powershell
-& $py sixth_pilot.py train --arm soft
+& $py sixth_pilot.py train --arm soft --temperature $tau
 & $py sixth_pilot.py eval --arm soft
 & $py export_pilot_scores.py sixth_soft_s24 outputs/scores/sixth_soft_s24.npz
-& $py compare_pilot_scores.py outputs/scores/fifth_clip_s24.npz outputs/scores/sixth_soft_s24.npz --output results/sixth_soft_target_20261208/paired_comparison.json
+& $py compare_pilot_scores.py outputs/scores/fifth_clip_s24.npz outputs/scores/sixth_soft_s24.npz --output outputs/scores/sixth_paired_comparison.json
 ```
 
 9K 본 학습용 은행과 명령은 [재개 문서](RESUME_TRAINING.md#soft-target-파일럿과-9k-학습)에 있다. `fifth_clip_s24`의 점수 파일이 없으면 `export_pilot_scores.py fifth_clip_s24 outputs/scores/fifth_clip_s24.npz`로 먼저 만든다. 비교 결과에는 R@1/5/10 차이, R@1 개선·하락 질의 수, 질의 단위 paired bootstrap 95% CI(100,000회, seed 24)와 exact McNemar p가 들어간다. 9K 본 학습 진입 기준은 이전 파일럿과 같은 **R@1 +1.0%p 이상, 8GiB 정상 완주**다. GPU 예산 때문에 파일럿 수, 판정 순서, 9K 시작 마감을 [남은 계획](TODO.md#남은-계획--gpu-예산-기준-1208)에 고정했다.

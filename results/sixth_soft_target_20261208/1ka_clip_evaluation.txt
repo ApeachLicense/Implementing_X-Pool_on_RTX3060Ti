@@ -1,0 +1,5 @@
+R@1: 41.3 (window: 41.3)
+R@5: 67.5 (window: 67.5)
+R@10: 78.6 (window: 78.6)
+MedR: 2.0 (window: 2.0)
+MeanR: 15.538 (window: 15.538)

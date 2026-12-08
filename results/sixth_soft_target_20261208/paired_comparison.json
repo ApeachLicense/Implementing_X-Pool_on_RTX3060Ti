@@ -1,0 +1,36 @@
+{
+  "queries": 1000,
+  "R1": {
+    "control": 43.7,
+    "candidate": 42.3,
+    "difference_pp": -1.4000000000000012,
+    "gained": 34,
+    "lost": 48,
+    "paired_bootstrap_95ci_pp": [
+      -3.2,
+      0.4
+    ],
+    "exact_mcnemar_p": 0.15067520762630382
+  },
+  "R5": {
+    "control": 69.0,
+    "candidate": 68.2,
+    "difference_pp": -0.7999999999999896,
+    "gained": 30,
+    "lost": 38
+  },
+  "R10": {
+    "control": 79.5,
+    "candidate": 79.2,
+    "difference_pp": -0.30000000000000027,
+    "gained": 23,
+    "lost": 26
+  },
+  "bootstrap": {
+    "draws": 100000,
+    "seed": 24,
+    "method": "percentile, numpy default_rng"
+  },
+  "control_file": "fifth_clip_s24_scores.npz",
+  "candidate_file": "sixth_soft_s24_scores.npz"
+}

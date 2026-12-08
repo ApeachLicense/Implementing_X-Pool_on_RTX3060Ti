@@ -1,0 +1,11 @@
+Train Epoch: 1 dl: 0/999 Loss: 2.370651
+Train Epoch: 1 dl: 100/999 Loss: 1.541120
+Train Epoch: 1 dl: 200/999 Loss: 1.306608
+Train Epoch: 1 dl: 300/999 Loss: 0.788568
+Train Epoch: 1 dl: 400/999 Loss: 1.329524
+Train Epoch: 1 dl: 500/999 Loss: 1.128735
+Train Epoch: 1 dl: 600/999 Loss: 1.014197
+Train Epoch: 1 dl: 700/999 Loss: 1.207957
+Train Epoch: 1 dl: 800/999 Loss: 0.899664
+Train Epoch: 1 dl: 900/999 Loss: 1.172679
+Saving checkpoint: ./outputs\sixth_soft_s24\checkpoint-epoch1.pth ...

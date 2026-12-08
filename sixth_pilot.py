@@ -43,6 +43,16 @@ RESULTS = ROOT / 'results' / 'sixth_soft_target_20261208'
 FIFTH_ORDER_SHA256 = '1393b484c5512397a025928c16b91ef7b1d1fffb94f4f9a93b3d82b016522c3b'
 SAMPLE_THRESHOLD = 0.01
 SAMPLE_SIZE = 100
+G0_TEMPERATURES = (0.02, 0.03, 0.05, 0.07, 0.1)
+
+
+def g0_temperature(shares):
+    if shares[TEMPERATURE] >= 0.02:
+        return TEMPERATURE
+    for temperature in G0_TEMPERATURES:
+        if shares[temperature] >= 0.10:
+            return temperature
+    raise RuntimeError('No pre-registered temperature satisfies the G0 target-mass threshold')
 
 
 def pilot_config(**overrides):
@@ -128,7 +138,8 @@ def _quantiles(values):
 
 
 def teacher_statistics(batches, bank, alpha=ALPHA, temperature=TEMPERATURE,
-                       threshold=SAMPLE_THRESHOLD, sample_size=SAMPLE_SIZE, seed=plan.SEED):
+                       threshold=SAMPLE_THRESHOLD, sample_size=SAMPLE_SIZE, seed=plan.SEED,
+                       temperature_grid=()):
     """Exact soft targets of the given batches of (video_id, caption) rows."""
     off_mass = {'t2v': [], 'v2t': []}
     teacher_prefers_other = {'t2v': 0, 'v2t': 0}
@@ -136,12 +147,17 @@ def teacher_statistics(batches, bank, alpha=ALPHA, temperature=TEMPERATURE,
     duplicate_mass = []
     diag_relevance, offdiag_relevance = [], []
     candidates = []
+    grid_counts = dict.fromkeys(temperature_grid, 0)
     for step, rows in enumerate(batches, start=1):
         fields = [bank.fields(video, caption) for video, caption in rows]
         batch = {key: torch.stack([item[key] for item in fields]) for key in fields[0]}
         batch['video_id'] = [video for video, _ in rows]
         relevance = batch_relevance(batch)
         t2v, v2t = soft_targets(relevance, alpha, temperature)
+        for candidate_temperature in grid_counts:
+            candidate_t2v = t2v if candidate_temperature == temperature else soft_targets(
+                relevance, alpha, candidate_temperature)[0]
+            grid_counts[candidate_temperature] += int(((1 - candidate_t2v.diag()) >= 0.05).sum())
         n = relevance.shape[0]
         eye = torch.eye(n, dtype=torch.bool)
         same = torch.tensor([[a == b for b, _ in rows] for a, _ in rows])
@@ -176,6 +192,10 @@ def teacher_statistics(batches, bank, alpha=ALPHA, temperature=TEMPERATURE,
         'duplicate_video_t2v_target_mass': _quantiles(duplicate_mass) if duplicate_mass else None,
         f'off_diagonal_pairs_with_t2v_target_ge_{threshold}': len(candidates),
     }
+    if grid_counts:
+        summary['g0_t2v_share_off_diagonal_mass_ge_0.05'] = {
+            candidate: count / total_rows for candidate, count in grid_counts.items()
+        }
     for direction, values in off_mass.items():
         summary[f'{direction}_off_diagonal_target_mass'] = _quantiles(values)
         summary[f'{direction}_rows_off_diagonal_mass_ge'] = {
@@ -216,7 +236,13 @@ def audit(bank_path=BANK, destination=RESULTS / 'teacher_audit'):
     dataset = loader.dataset.dataset
     bank.check_split(dataset.vid2caption, dataset.train_vids)
     batches = [[tuple(dataset.all_train_pairs[index]) for _, index in keys] for keys in loader.batch_sampler]
-    summary, top, sampled = teacher_statistics(batches, bank)
+    summary, top, sampled = teacher_statistics(batches, bank, temperature_grid=(TEMPERATURE, *G0_TEMPERATURES))
+    shares = summary['g0_t2v_share_off_diagonal_mass_ge_0.05']
+    selected_temperature = g0_temperature(shares)
+    if selected_temperature != TEMPERATURE:
+        summary, top, sampled = teacher_statistics(batches, bank, temperature=selected_temperature)
+    summary['g0_t2v_share_off_diagonal_mass_ge_0.05'] = shares
+    summary['g0_selected_temperature'] = selected_temperature
     destination.mkdir(parents=True)
     summary.update(caption_bank_sha256=file_sha256(bank_path), caption_bank_metadata=bank.metadata,
                    sample_rule=f'top {SAMPLE_SIZE} t2v targets, plus {SAMPLE_SIZE} sampled with '
@@ -228,9 +254,9 @@ def audit(bank_path=BANK, destination=RESULTS / 'teacher_audit'):
     return report
 
 
-def training_options(bank_path=BANK):
+def training_options(bank_path=BANK, temperature=TEMPERATURE):
     return {'soft': dict(soft_target_features=bank_path, soft_target_alpha=ALPHA,
-                         soft_target_temperature=TEMPERATURE)}
+                         soft_target_temperature=temperature)}
 
 
 def main(argv=None):
@@ -255,14 +281,18 @@ def main(argv=None):
                                         split=args.split), indent=2))
         return
     if known.mode == 'audit':
-        parser.parse_args(argv)
-        print(json.dumps(audit(), ensure_ascii=False, indent=2))
+        parser.add_argument('--output-dir', type=Path, default=RESULTS / 'teacher_audit')
+        args = parser.parse_args(argv)
+        print(json.dumps(audit(destination=args.output_dir), ensure_ascii=False, indent=2))
         return
     if known.mode in ('smoke', 'train') and not BANK.is_file():
         parser.error(f'Caption bank missing: run "sixth_pilot.py features" first ({BANK})')
+    options = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
+    options.add_argument('--temperature', type=float, choices=(TEMPERATURE, *G0_TEMPERATURES), default=TEMPERATURE)
+    config, argv = options.parse_known_args(argv)
     from fourth_pilot import main as pilot_main
     pilot_main(arms=ARMS, prefix='sixth', description=__doc__,
-               training_options=training_options(), argv=argv)
+               training_options=training_options(temperature=config.temperature), argv=argv)
 
 
 if __name__ == '__main__':

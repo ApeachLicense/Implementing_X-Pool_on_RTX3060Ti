@@ -1,0 +1,135 @@
+{
+  "status": "completed",
+  "branch": "sixth",
+  "started_at": "2026-12-08T13:38:35.519780+09:00",
+  "evaluated_at": "2026-12-08T14:36:15.713324+09:00",
+  "training_code": {
+    "base_commit": "c2a06e6df883a851a0bd5d0195a38c68c2a77c2a",
+    "local_patch_sha256": "9c6f3d6d4baf958cd7a6ed93dee2cb0f27939489fc607dc27c710c2a0387ec33",
+    "note": "G0 temperature grid and runner options were applied locally before training. The publication commit also adds an audit output-dir option."
+  },
+  "environment": {
+    "os": "Windows",
+    "python": "3.9.18",
+    "torch": "1.8.1+cu111",
+    "gpu": "RTX 3060 Ti",
+    "device_total_mib": 8192
+  },
+  "cpu_tests": {
+    "full_suite_passed": 47,
+    "post_g0_soft_target_tests_passed": 16,
+    "exit_code": 0,
+    "cuda_visible_devices": "-1"
+  },
+  "caption_bank": {
+    "split": "fourth-random",
+    "videos": 8000,
+    "clip_model": "openai/clip-vit-base-patch32",
+    "clip_weights_sha256": "a63082132ba4f97a80bea76823f544493bffa8082296d62d71581a4feff1576f",
+    "teacher_logit_scale": 100.0,
+    "device": "cuda:0",
+    "tf32": false,
+    "encode_batch_size": 256,
+    "torch": "1.8.1+cu111",
+    "python": "3.9.18",
+    "created_at_utc": "2026-12-08T04:36:57.194217+00:00",
+    "captions": 160000,
+    "dimension": 512,
+    "file": "fourth-random_clip-vit-base-patch32.pt",
+    "sha256": "fe452818e275ccf51ff11a5219f4b7e62f9b0d2f3d4b360668df4ca11d2b2b25"
+  },
+  "g0": {
+    "selected_temperature": 0.01,
+    "rows": 32000,
+    "shares": {
+      "0.01": 0.45771875,
+      "0.02": 0.7044375,
+      "0.03": 0.8940625,
+      "0.05": 0.99378125,
+      "0.07": 0.9994375,
+      "0.1": 1.0
+    }
+  },
+  "controls": {
+    "order_sha256": "1393b484c5512397a025928c16b91ef7b1d1fffb94f4f9a93b3d82b016522c3b",
+    "matched_lr_updates": 1000,
+    "seed": 24,
+    "alpha": 0.4,
+    "pairs": 32000,
+    "updates": 1000,
+    "batch": 32,
+    "gradcache_chunk": 4,
+    "tf32_matmul": true,
+    "tf32_cudnn": true
+  },
+  "smoke": {
+    "step": 10,
+    "epoch": 1,
+    "partial_epoch": true,
+    "stop_reason": "step_limit",
+    "peak_device_mib": 6790.0,
+    "peak_allocated_mib": 4326.816,
+    "elapsed_seconds": 66.25,
+    "teacher_temperature": 0.01,
+    "checkpoint": "outputs/sixth_soft_s24_smoke/checkpoint-last.pth",
+    "exit_code": 0,
+    "feature_replay_check": true,
+    "checkpoint_last_sha256": "d6f87b6731f179fff050ff8f10a6ff4e7926f0d91dce3a059cfddeedc2a17486"
+  },
+  "pilot": {
+    "step": 1000,
+    "epoch": 1,
+    "partial_epoch": false,
+    "stop_reason": null,
+    "peak_device_mib": 6945.0,
+    "peak_allocated_mib": 4435.381,
+    "elapsed_seconds": 2904.641,
+    "teacher_temperature": 0.01,
+    "checkpoint": "outputs/sixth_soft_s24/checkpoint-last.pth",
+    "exit_code": 0,
+    "checkpoint_epoch1_sha256": "0f422f3f3e85eeee55ac970a466dab5e5b40fc3215095a32f84bea77088b5756"
+  },
+  "score_files": {
+    "control_sha256": "587fad149f33a040829450d18a921461d2415b145689fcb435a8331ad5b359b0",
+    "candidate_sha256": "739b79575b6fa314402db9d61df71f14afe92d2ba397bb8ba77c57fa76728ba7"
+  },
+  "evaluation": {
+    "internal_soft_target": {
+      "recall": [
+        42.3,
+        68.2,
+        79.2
+      ],
+      "exit_code": 0
+    },
+    "1ka_clip": {
+      "recall": [
+        41.3,
+        67.5,
+        78.6
+      ],
+      "exit_code": 0
+    },
+    "1ka_soft_target": {
+      "recall": [
+        40.4,
+        65.8,
+        77.2
+      ],
+      "exit_code": 0
+    }
+  },
+  "d1": {
+    "internal_r1_difference_pp": -1.4,
+    "decision": "stop_training",
+    "p2_started": false,
+    "nine_k_started": false
+  },
+  "related_results": [
+    "paired_comparison.json",
+    "teacher_audit/summary.json",
+    "internal_calibration.json",
+    "attention_ambiguity.json"
+  ],
+  "human_relevance_assessed": false
+}

@@ -51,6 +51,8 @@ def main(argv=None):
     parser.add_argument('--loss', choices=('clip', 'supcon', 'dcl', 'soft_target'), default='clip')
     parser.add_argument('--soft-target-features', type=Path,
                         help='Caption bank for --loss soft_target (see sixth_pilot.py features)')
+    parser.add_argument('--soft-target-temperature', type=float,
+                        help='Teacher temperature selected in the soft-target pilot audit')
     chunk_modes = parser.add_mutually_exclusive_group()
     chunk_modes.add_argument('--grad-cache-chunk-size', type=int, default=0)
     chunk_modes.add_argument('--accumulation-chunk-size', type=int, default=0)
@@ -81,8 +83,11 @@ def main(argv=None):
         soft_target_features = args.soft_target_features.expanduser().resolve()
         if not soft_target_features.is_file():
             parser.error(f'Caption bank not found: {soft_target_features}')
-    elif args.soft_target_features is not None:
-        parser.error('--soft-target-features requires --loss soft_target')
+    elif args.soft_target_features is not None or args.soft_target_temperature is not None:
+        parser.error('Soft-target options require --loss soft_target')
+    if args.soft_target_temperature is not None and (
+            not math.isfinite(args.soft_target_temperature) or args.soft_target_temperature <= 0):
+        parser.error('--soft-target-temperature must be finite and positive')
     if args.max_steps < 0 or args.log_step <= 0 or args.seed < 0:
         parser.error('--max-steps and --seed must be nonnegative, and --log-step must be positive')
     videos_dir = args.videos_dir.expanduser().resolve()
@@ -105,7 +110,7 @@ def main(argv=None):
         grad_cache_chunk_size=args.grad_cache_chunk_size,
         accumulation_chunk_size=args.accumulation_chunk_size,
         check_recompute=args.check_recompute, seed=args.seed, log_step=args.log_step, loss=args.loss,
-        soft_target_features=soft_target_features,
+        soft_target_features=soft_target_features, soft_target_temperature=args.soft_target_temperature,
     )
 
     def session():

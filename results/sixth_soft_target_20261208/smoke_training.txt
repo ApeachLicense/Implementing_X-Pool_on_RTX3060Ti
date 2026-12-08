@@ -1,0 +1,3 @@
+Train Epoch: 1 dl: 0/999 Loss: 2.370651
+Saving checkpoint: ./outputs\sixth_soft_s24_smoke\checkpoint-epoch1.pth ...
+Training stopped at step 10: step_limit

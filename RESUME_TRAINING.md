@@ -36,7 +36,7 @@ Seed 25에서는 `$seed`를 25로 지정합니다. `global_step=14065`, `partial
 
 ## Soft target 파일럿과 9K 학습
 
-파일럿은 `sixth_pilot.py train --arm soft --hours 0.5`처럼 같은 군을 반복 실행하면 `outputs/sixth_soft_s24/checkpoint-last.pth`에서 재개한다. 체크포인트에는 `α`, `τ`, 캡션 은행의 SHA-256이 저장되며, 다른 값이나 다른 은행으로는 재개를 거부한다. [실행 순서](README.md#sixth-pilot--캡션-일치도-soft-target)
+파일럿은 `sixth_pilot.py train --arm soft --temperature 0.01 --hours 0.5`처럼 audit에서 고정한 온도로 같은 군을 반복 실행하면 `outputs/sixth_soft_s24/checkpoint-last.pth`에서 재개한다. 체크포인트에는 `α`, `τ`, 캡션 은행의 SHA-256이 저장되며, 다른 값이나 다른 은행으로는 재개를 거부한다. [실행 순서](README.md#sixth-pilot--캡션-일치도-soft-target)
 
 진입 기준을 통과해 9K로 학습할 때는 9K 학습 영상 9,000개의 캡션 은행을 따로 만든다. 내부 파일럿 은행(8,000개 영상)은 9K 분할 검사에서 거부된다. 은행은 한 번만 만들고 두 seed가 같은 파일을 쓴다.
 
@@ -44,7 +44,8 @@ Seed 25에서는 `$seed`를 25로 지정합니다. `global_step=14065`, `partial
 & $py sixth_pilot.py features --split 9k
 $seed = 24
 $run = "soft_target32_s$seed"
-& $py run_training_session.py --hours 7 --exp-name $run --batch-size 32 --grad-cache-chunk-size 4 --loss soft_target --soft-target-features outputs/sixth_caption_bank/9k_clip-vit-base-patch32.pt --seed $seed
+$tau = (Get-Content outputs/sixth_teacher_audit/summary.json -Raw | ConvertFrom-Json).g0_selected_temperature
+& $py run_training_session.py --hours 7 --exp-name $run --batch-size 32 --grad-cache-chunk-size 4 --loss soft_target --soft-target-features outputs/sixth_caption_bank/9k_clip-vit-base-patch32.pt --soft-target-temperature $tau --seed $seed
 ```
 
 Seed 25에서는 `$seed`를 25로 지정한다. `global_step=28125`, `partial_epoch=false`를 확인한 뒤 위의 배치 4 평가 명령으로 1K-A를 평가한다. 평가는 검색 점수만 쓰므로 `--loss`를 지정하지 않는다.

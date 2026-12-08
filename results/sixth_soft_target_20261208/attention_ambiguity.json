@@ -1,0 +1,11 @@
+{
+  "queries": 1000,
+  "spearman_rho": 0.123311540290088,
+  "bootstrap_95ci": [
+    0.061565983676019925,
+    0.1847987174671667
+  ],
+  "bootstrap_draws": 10000,
+  "seed": 24,
+  "passes_positive_association_gate": true
+}

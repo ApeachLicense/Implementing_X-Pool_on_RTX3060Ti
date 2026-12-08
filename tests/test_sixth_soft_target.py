@@ -294,15 +294,22 @@ class SoftTargetTests(unittest.TestCase):
                 MSRVTTDataset(SimpleNamespace(**dict(vars(config), msrvtt_train_file=plan.RANDOM)), 'train')
 
     def test_teacher_audit_statistics(self):
-        from sixth_pilot import teacher_statistics
+        from sixth_pilot import G0_TEMPERATURES, g0_temperature, teacher_statistics
         _, bank = toy_bank()
-        summary, top, sampled = teacher_statistics([ROWS, ROWS[::-1]], bank, threshold=0.0, sample_size=3)
+        summary, top, sampled = teacher_statistics([ROWS, ROWS[::-1]], bank, threshold=0.0, sample_size=3,
+                                                    temperature_grid=(0.01, *G0_TEMPERATURES))
         self.assertEqual(summary['rows'], 10)
         self.assertEqual(summary['rows_with_in_batch_duplicate_video'], 4)
         self.assertEqual(len(top), 3)
         self.assertEqual(len(sampled), 3)
         self.assertGreaterEqual(top[0]['t2v_target'], top[-1]['t2v_target'])
         self.assertTrue(0 <= summary['t2v_off_diagonal_target_mass']['max'] <= 0.4 + 1e-9)
+        self.assertEqual(summary['g0_t2v_share_off_diagonal_mass_ge_0.05'][0.01],
+                         summary['t2v_rows_off_diagonal_mass_ge']['0.05'])
+        shares = {0.01: 0.02, 0.02: 0.09, 0.03: 0.10, 0.05: 0.20}
+        self.assertEqual(g0_temperature(shares), 0.01)
+        shares[0.01] = 0.019
+        self.assertEqual(g0_temperature(shares), 0.03)
 
     def test_factory_config_and_commands(self):
         from measure_training import training_command

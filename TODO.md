@@ -4,7 +4,7 @@
 
 ## 남은 계획 — GPU 예산 기준 (12/08)
 
-GPU 예산이 작아서 실험 수를 줄이고 판정 순서를 미리 고정한다. 참고 시간(같은 RTX 3060 Ti 실측): 내부 파일럿 1,000 updates **약 46분**(`fifth_clip_s24` 45분 57초), 9K 5 epoch **seed당 약 22시간**(GradCache-32 두 seed 합계 43시간 16분). 하루 GPU 10시간 기준이면 9K 두 seed는 **약 5일**이다. `sixth`의 캡션 특징 생성 시간과 학습 속도는 아직 실측 전이다.
+GPU 예산이 작아서 실험 수를 줄이고 판정 순서를 미리 고정한다. 같은 RTX 3060 Ti에서 내부 파일럿 1,000 updates는 `fifth_clip_s24` 45분 57초, `sixth_soft_s24` 48분 25초였다. GradCache-32의 9K 5 epoch는 두 seed 합계 43시간 16분이었다.
 
 **예산 원칙**
 
@@ -96,13 +96,14 @@ GPU 예산이 작아서 실험 수를 줄이고 판정 순서를 미리 고정�
 - [x] `--loss soft_target` 옵션, 캡션 은행 생성·검증(`modules/soft_target.py`), 학습 데이터 로더 연결, `sixth_pilot.py`(features·audit·smoke·train·eval), `run_training_session.py --loss soft_target --soft-target-features`, 질의 단위 비교 스크립트(`compare_pilot_scores.py`)를 구현했다.
 - [x] CPU 테스트 16개를 추가했다. `α=0`에서 CLIP과 loss·gradient가 비트 단위로 일치하고, 수동 cross-entropy와 loss·gradient가 일치하며, 청크 경계를 넘는 같은 영상과 짧은 마지막 chunk에서 full-batch와 GradCache gradient가 일치하는지 확인한다. Leave-one-out 관련도, 은행의 분할 검증(검증 영상 포함 시 거부), stub CLIP으로 9K 은행 생성, 재개 설정 검사, 명령 전달도 포함한다. 2026-12-08 Linux·Python 3.13·PyTorch 2.15 CPU에서 기존 31개와 함께 **47개 통과**(체크포인트 로딩은 `TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1`). **Windows·PyTorch 1.8.1 환경에서 재실행이 필요하다.**
 - [x] CPU audit에서 soft 군의 32,000쌍 노출 해시와 1,000배치 순서 해시가 `fifth_clip_s24`(`1393b484…`)와 일치했다. 중복 영상 행은 98/32,000으로 기존 기록과 같다.
-- [ ] `sixth_pilot.py features`로 캡션 은행을 만든다. CLIP 가중치 해시와 teacher logit scale(≈100)을 manifest에서 확인한다.
-- [ ] `sixth_pilot.py audit`로 실제 teacher 통계를 기록한다. 행별 off-diagonal target 질량 분포, teacher가 대각선이 아닌 영상을 1위로 본 행 수를 확인하고 G0의 τ 규칙을 적용한다. 표본 CSV 중 상위 50쌍과 무작위 50쌍의 `judgement` 열을 채워 1번의 관련성 표본 확인에 함께 쓴다.
-- [ ] RTX 3060 Ti에서 10-update smoke(재계산 검사, 유한한 loss, VRAM, 체크포인트)를 완료한다.
-- [ ] 1,000 updates 학습과 내부 평가를 완료하고, 두 군의 점수 행렬을 내보내 paired 비교를 기록한다. 이후 진행은 [D1 판정](#남은-계획--gpu-예산-기준-1208)을 따른다.
-- [ ] (D1이 P2를 지정한 경우) P2 구현, CPU 테스트(α_i 평균 보존, 엔트로피 detach, GradCache gradient 동등성), smoke, 1,000-update 파일럿과 paired 비교.
-- [ ] 판정이 끝난 뒤 G-final의 1K-A 보조 평가.
-- [ ] 결과와 한계를 `results/sixth_soft_target_20261208/`, README, 이 문서에 기록한다. 내부 multi-label Hit@1은 1번의 판정 결과가 있는 질의에서 함께 보고한다.
+- [x] Windows·PyTorch 1.8.1 CPU 테스트 47개와 G0 변경 후 soft-target 관련 테스트 16개를 통과했다.
+- [x] 영상 8,000개의 캡션 160,000개로 은행을 만들었다. 가중치 SHA-256이 기존 CLIP과 일치했고 teacher logit scale은 100.0이었다.
+- [x] 학습 배치 32,000행의 teacher 통계를 기록했다. τ=0.01에서 비대각 질량이 0.05 이상인 t2v 행이 45.77%여서 초기 τ를 유지했다.
+- [x] RTX 3060 Ti에서 10-update smoke를 완료했다. GradCache 재계산 검사, 유한한 loss, 체크포인트와 최대 장치 VRAM 6,790 MiB를 확인했다.
+- [x] 1,000 updates 학습과 내부 평가를 완료했다. 1,000회의 학습률 기록이 대조군과 일치했다. 내부 R@1은 42.3%로 대조군 43.7%보다 1.4%p 낮았다. 질의 단위 paired 95% CI는 [−3.2, +0.4]%p였다.
+- [x] D1에서 Δ ≤ 0으로 판정해 P2와 9K 학습을 시작하지 않았다. 1K-A 보조 평가의 R@1은 CLIP 41.3%, soft target 40.4%였다.
+- [x] 결과와 한계를 [실행 기록](results/sixth_soft_target_20261208/run_summary.json)과 README에 기록했다.
+- [ ] Teacher audit 표본의 관련성 판정과 내부 multi-label Hit@1을 완료한다. 사람 판정 범위는 1번을 따른다.
 
 **후속 후보.** X-Pool의 text-conditioned attention 엔트로피로 질의별 α를 조절하는 조건은 [P2](#남은-계획--gpu-예산-기준-1208)로 정의를 고정했다. P1과 섞지 않고 별도 파일럿으로 비교한다.
 
