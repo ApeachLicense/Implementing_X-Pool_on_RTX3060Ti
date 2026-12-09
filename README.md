@@ -42,6 +42,15 @@ L = ½ [ CE(T_t2v, softmax_row(s·cos)) + CE(T_v2t, softmax_col(s·cos)) ]
 
 내부 R@1에서 34개 질의를 새로 맞혔고 48개를 놓쳤다. 차이의 paired bootstrap 95% CI는 **[−3.2, +0.4]%p**, exact McNemar는 **p=0.151**이었다. 사전 중단 규칙(Δ ≤ 0)에 따라 P2와 9K 학습을 종료 경로에서 제외했다. 신뢰구간은 두 고정 체크포인트에서의 질의 간 변동을 나타낸다. [실행 요약](results/sixth_soft_target_20261208/run_summary.json) · [질의별 비교](results/sixth_soft_target_20261208/paired_comparison.json)
 
+**R@1이 갈린 질의의 블라인드 판정.** 82개 질의에서 틀린 쪽 모델의 1위 영상이 실제로 관련 영상인지 판정해, −1.4%p 중 단일 정답 채점의 영향을 분리한다. `build`는 질의 문장과 해당 영상의 평가 프레임 6장만 `.cache/`에 쓰고, 모델·순위·정답 영상·후보 캡션은 `key.json`에만 둔다. 모든 행을 판정하기 전에는 `key.json`을 열지 않는다. 기준은 "영상의 주요 내용이 질의와 부합하는가"이고, `judgement` 열에 `관련`·`비관련`·`판정 불가`를 적는다.
+
+```powershell
+& $py discordant_judgements.py build <점수 폴더>/fifth_clip_s24_scores.npz <점수 폴더>/sixth_soft_s24_scores.npz --videos-dir <MSR-VTT vids 폴더>
+& $py discordant_judgements.py score .cache/sixth_discordant_judgements --output results/sixth_soft_target_20261208/discordant_judgements.json
+```
+
+`score`는 엄격한 R@1 차이와 관대한 Hit@1 차이(판정 불가를 비관련으로 둔 값과 상·하한), exact McNemar p를 낸다. 두 모델이 모두 틀린 질의는 판정하지 않으므로 관대한 차이는 R@1이 갈린 질의에 한정된 값이다.
+
 저장소 루트의 PowerShell에서 순서대로 실행한다. `features`는 CLIP 텍스트 특징을 한 번 계산해 `outputs/sixth_caption_bank/`에 저장한다(약 16만 캡션). `audit`는 GPU 없이 순서를 대조하고, 실제 1,000배치의 teacher 통계와 off-diagonal target 표본 CSV를 지정한 경로에 쓴다. 표본 CSV의 `judgement` 열은 관련성 표본 확인에 사용한다.
 
 ```powershell
