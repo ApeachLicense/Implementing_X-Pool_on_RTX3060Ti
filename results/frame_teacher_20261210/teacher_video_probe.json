@@ -1,0 +1,41 @@
+{
+  "frames": 8,
+  "video_score": "maximum frozen CLIP cosine across 8 uniform candidate frames",
+  "caption_score": "original leave-one-out caption-mean relevance from the sixth audit",
+  "rater": "AI, blinded to scores and groups",
+  "bootstrap_draws": 10000,
+  "bootstrap_seed": 24,
+  "peak_allocated_mib": 607.0498046875,
+  "groups": {
+    "top": {
+      "pairs": 50,
+      "judgements": {
+        "uncertain": 12,
+        "relevant": 26,
+        "irrelevant": 12
+      },
+      "caption_teacher_relevance_auc": 0.7980769230769231,
+      "video_max_frame_auc": 0.7019230769230769,
+      "video_minus_caption_auc": -0.09615384615384616,
+      "paired_bootstrap_95ci": [
+        -0.3301282051282051,
+        0.125
+      ]
+    },
+    "random": {
+      "pairs": 50,
+      "judgements": {
+        "irrelevant": 45,
+        "uncertain": 2,
+        "relevant": 3
+      },
+      "caption_teacher_relevance_auc": 0.725925925925926,
+      "video_max_frame_auc": 0.6814814814814815,
+      "video_minus_caption_auc": -0.044444444444444446,
+      "paired_bootstrap_95ci": [
+        -0.6222222222222222,
+        0.37037037037037035
+      ]
+    }
+  }
+}

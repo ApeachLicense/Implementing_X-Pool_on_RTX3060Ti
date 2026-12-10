@@ -69,6 +69,7 @@ GPU 예산이 작아서 실험 수를 줄이고 판정 순서를 미리 고정�
 - [ ] **[권장]** [기존 프레임 렌더러](render_analysis_frames.py)를 활용해 **질의 문장과 후보 영상 프레임**이 담긴 판정용 시트를 만든다. 후보 캡션, 모델 이름, 모호도와 모델별 순위를 가리고 표시 순서를 섞는다. 영상의 주요 내용이 질의와 부합하는지라는 판정 기준을 먼저 고정한다. `관련`·`비관련`·`판정 불가`를 기록하고, 판정 불가는 coverage에 함께 공개한다.
 - [x] **[필수]** 같은 내부 질의에서 soft − CLIP의 R@1 차이는 저·중·고모호 구간에서 −2.99 / +0.90 / −2.10%p였다. `fifth_clip_s24`의 attention 엔트로피–모호도 Spearman ρ는 +0.123, 질의 bootstrap 95% CI는 [0.062, 0.185]였다. [상관 분석](results/sixth_soft_target_20261208/attention_ambiguity.json)
 - [x] **공식 1K-A FIRE 보조 평가.** FIRE의 참고 CSV와 로컬 1K-A에서 질의–정답 1,000쌍과 gallery 순서를 확인했다. FIRE 사람 판정이 있는 top-1은 CLIP 899개, soft target 901개였다. 공식 정답을 포함해 두 모델 모두 확정 가능한 880개에서 다중 정답 Correct@1은 **69.4% 대 68.5%**였다. 차이는 **−0.91%p**, paired 95% CI는 **[−2.61, +0.80]%p**였다. 공식 R@1은 전체에서 **41.3% 대 40.4%**로 재현했다. [집계 결과](results/seventh_fire_1ka_20261210/fire_comparison.json) · [FIRE 논문과 공개 데이터](https://aclanthology.org/2023.findings-eacl.3/)
+- [x] **12장·24장 추론 비교.** 내부 CLIP 파일럿에서 24장은 +1.2%p였고, 공식 1K-A의 GradCache-32 5 epoch 두 seed에서는 각각 +0.4와 −0.4%p였다. 평균 R@1은 45.75%로 같았다. [내부 비교](results/frame_teacher_20261210/internal_frame_comparison.json) · [공식 비교](results/frame_teacher_20261210/official_frame_comparison.json)
 
 ### 보고서의 손실 함수 해석
 
@@ -108,6 +109,7 @@ GPU 예산이 작아서 실험 수를 줄이고 판정 순서를 미리 고정�
 - [x] 1,000 updates 학습과 내부 평가를 완료했다. 1,000회의 학습률 기록이 대조군과 일치했다. 내부 R@1은 42.3%로 대조군 43.7%보다 1.4%p 낮았다. 질의 단위 paired 95% CI는 [−3.2, +0.4]%p였다.
 - [x] D1에서 Δ ≤ 0으로 판정해 P2와 9K 학습을 시작하지 않았다. 1K-A 보조 평가의 R@1은 CLIP 41.3%, soft target 40.4%였다.
 - [x] 결과와 한계를 [실행 기록](results/sixth_soft_target_20261208/run_summary.json)과 README에 기록했다.
+- [x] **Teacher 후보 영상 예비 점검.** 상위 50개와 무작위 50개를 블라인드 AI 판정했다. 상위군 12개는 비관련, 12개는 판정 불가였다. 상위군의 판정 가능 사례에서 최대 프레임 CLIP cosine의 AUC는 0.702, 기존 캡션 관련도는 0.798이었다. 주어진 표본에서 영상 점수의 개선 근거가 약했다. [예비 판정](results/frame_teacher_20261210/teacher_frame_audit.json) · [영상 점수 비교](results/frame_teacher_20261210/teacher_video_probe.json)
 - [ ] Teacher audit 표본의 관련성 판정과 내부 multi-label Hit@1을 완료한다. 사람 판정 범위는 1번을 따른다.
 
 **후속 후보.** X-Pool의 text-conditioned attention 엔트로피로 질의별 α를 조절하는 조건은 [P2](#남은-계획--gpu-예산-기준-1208)로 정의를 고정했다. P1과 섞지 않고 별도 파일럿으로 비교한다.

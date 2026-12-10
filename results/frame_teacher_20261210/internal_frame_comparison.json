@@ -1,0 +1,96 @@
+{
+  "decision_scope": "exploratory frozen-checkpoint inference",
+  "experiment": "fifth_clip_s24",
+  "only_changed": "uniform inference frames (12 vs 24)",
+  "baseline_scores": "outputs/batch_window_20261203_0100/fifth_clip_s24_scores.npz",
+  "baseline_reused": true,
+  "checkpoint_sha256": "69dd69f59a10fd95f0814061c07784728649e6d0b38405d1c5564ed74a9075b3",
+  "eval_batch_size": 4,
+  "run": {
+    "started_at": "2026-12-10T14:27:33.292667+09:00",
+    "deadline": "2026-12-10T17:26:28+09:00",
+    "status": "completed",
+    "sample_interval_seconds": 3,
+    "command": [
+      "export_pilot_scores.py",
+      "fifth_clip_s24",
+      ".cache\\frame_teacher_20261210_1426\\fifth_clip_s24_f24_scores.npz",
+      "--split",
+      "internal",
+      "--num-frames",
+      "24"
+    ],
+    "frames": 24,
+    "eval_batch_size": 4,
+    "ended_at": "2026-12-10T14:31:39.962422+09:00",
+    "exit_code": 0,
+    "peak_device_used_mib": 2862,
+    "elapsed_seconds": 246.669755
+  },
+  "stats": {
+    "queries": 1000,
+    "R1": {
+      "control": 43.7,
+      "candidate": 44.9,
+      "difference_pp": 1.200000000000001,
+      "gained": 29,
+      "lost": 17,
+      "paired_bootstrap_95ci_pp": [
+        -0.1,
+        2.5
+      ],
+      "exact_mcnemar_p": 0.10380535550410741
+    },
+    "R5": {
+      "control": 69.0,
+      "candidate": 70.5,
+      "difference_pp": 1.5000000000000013,
+      "gained": 26,
+      "lost": 11
+    },
+    "R10": {
+      "control": 79.5,
+      "candidate": 79.9,
+      "difference_pp": 0.40000000000000036,
+      "gained": 18,
+      "lost": 14
+    },
+    "bootstrap": {
+      "draws": 100000,
+      "seed": 24,
+      "method": "percentile, numpy default_rng"
+    },
+    "control_file": "fifth_clip_s24_scores.npz",
+    "candidate_file": "fifth_clip_s24_f24_scores.npz"
+  },
+  "diagnostics": {
+    "both_correct": 420,
+    "both_missed": 534,
+    "gains": 29,
+    "losses": 17,
+    "gains_from_base_margin_at_most_0.01": 26,
+    "new_top1_ids": 133,
+    "peak_pytorch_allocated_mib": 918.46,
+    "peak_pytorch_reserved_mib": 1054.0,
+    "exploratory_ambiguity_tertiles": [
+      {
+        "n": 334,
+        "gain": 14,
+        "loss": 6,
+        "r1_delta_pp": 2.39520958083832
+      },
+      {
+        "n": 333,
+        "gain": 10,
+        "loss": 6,
+        "r1_delta_pp": 1.2012012012011963
+      },
+      {
+        "n": 333,
+        "gain": 5,
+        "loss": 5,
+        "r1_delta_pp": 0.0
+      }
+    ]
+  }
+}

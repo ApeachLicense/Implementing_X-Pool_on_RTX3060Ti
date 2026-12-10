@@ -1,4 +1,4 @@
-"""Export pilot checkpoint scores on internal MSR-VTT or official 1K-A."""
+"""Export fixed X-Pool checkpoint scores on internal MSR-VTT or official 1K-A."""
 import argparse
 import csv
 from pathlib import Path
@@ -14,16 +14,26 @@ from modules import metrics
 from run_training_session import default_asset
 
 
+PILOTS = {'fifth_clip_s24': 1000, 'fifth_dcl_s24': 1000, 'batch_pilot_b48_s24': 667,
+          'batch_pilot_b64_s24': 500, 'sixth_soft_s24': 1000}
+FINAL_SEEDS = {'gradcache32_full_s24': 24, 'gradcache32_full_s25': 25}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('experiment', choices=(
-        'fifth_clip_s24', 'fifth_dcl_s24', 'batch_pilot_b48_s24', 'batch_pilot_b64_s24',
-        'sixth_soft_s24',
-    ))
+    parser.add_argument('experiment', choices=(*PILOTS, *FINAL_SEEDS))
     parser.add_argument('destination', type=Path)
     parser.add_argument('--split', choices=('internal', '1ka'), default='internal',
-                        help='Evaluation split. Both modes use the original pilot checkpoints.')
+                        help='Evaluation split. Final 9K checkpoints require 1ka.')
+    parser.add_argument('--num-frames', type=int, default=12, help='Uniform frames per video at inference')
+    parser.add_argument('--checkpoints-root', type=Path, default=ROOT / 'outputs',
+                        help='Directory containing the experiment checkpoint folders')
     args = parser.parse_args()
+    if args.num_frames < 1:
+        parser.error('--num-frames must be positive')
+    final_seed = FINAL_SEEDS.get(args.experiment)
+    if final_seed is not None and args.split != '1ka':
+        parser.error('Final 9K checkpoints were trained on the internal validation videos. Use --split 1ka.')
     if Path.cwd() != ROOT:
         parser.error('Run from the repository root')
     if args.destination.exists():
@@ -40,13 +50,16 @@ def main():
     if len(video_ids) != 1000 or len(set(video_ids)) != 1000:
         raise ValueError('Expected 1,000 unique query/video pairs on the selected split')
 
-    checkpoint = torch.load(ROOT / 'outputs' / args.experiment / 'checkpoint-epoch1.pth',
-                            map_location='cpu')
+    if final_seed is None:
+        epoch, expected_steps, train_split, seed = 1, PILOTS[args.experiment], RANDOM, 24
+    else:
+        epoch, expected_steps, train_split, seed = 5, 28125, '9k', final_seed
+    checkpoint_path = args.checkpoints_root / args.experiment / f'checkpoint-epoch{epoch}.pth'
+    checkpoint = torch.load(checkpoint_path, map_location='cpu')
     settings = checkpoint['training_settings']
-    expected_steps = {'batch_pilot_b48_s24': 667, 'batch_pilot_b64_s24': 500}.get(args.experiment, 1000)
     if (checkpoint['epoch'], checkpoint['global_step'], checkpoint['partial_epoch'],
-            settings['msrvtt_train_file']) != (1, expected_steps, False, RANDOM):
-        raise ValueError('Expected the completed internal pilot checkpoint')
+            settings['msrvtt_train_file'], settings['seed']) != (epoch, expected_steps, False, train_split, seed):
+        raise ValueError('Checkpoint does not match the expected epoch, step count, training split and seed')
     logit_scale = float(checkpoint['state_dict']['clip.logit_scale'].exp())
     del checkpoint
 
@@ -70,14 +83,19 @@ def main():
             logit_scale=logit_scale, rank=ranks.numpy(), top1_index=order[:, 0].numpy(),
             gt_minus_best_other=(scores.diag() - scores.gather(1, best_other[:, None]).flatten()).numpy(),
             recall=np.asarray([float(result[f'R{k}']) for k in (1, 5, 10)]),
+            num_frames=np.asarray(args.num_frames), split=np.asarray(args.split),
+            peak_allocated_mib=np.asarray(torch.cuda.max_memory_allocated() / 2**20 if torch.cuda.is_available() else 0),
+            peak_reserved_mib=np.asarray(torch.cuda.max_memory_reserved() / 2**20 if torch.cuda.is_available() else 0),
         )
         return result
 
     metrics.t2v_metrics = capture
     sys.argv = [
         'test.py', '--exp_name', args.experiment, '--msrvtt_train_file', eval_split,
-        '--load_epoch', '1', '--batch_size', '4', '--eval_batch_size', '4', '--num_workers', '2',
-        '--seed', '24', '--videos_dir', str(default_asset('data/MSRVTT/vids')),
+        '--load_epoch', str(epoch), '--batch_size', '4', '--eval_batch_size', '4', '--num_workers', '2',
+        '--num_frames', str(args.num_frames),
+        '--output_dir', str(args.checkpoints_root.resolve()),
+        '--seed', str(seed), '--videos_dir', str(default_asset('data/MSRVTT/vids')),
         '--clip_model_path', str(default_asset('openai/clip-vit-base-patch32')),
         '--huggingface', '--no_tensorboard', '--tb_log_dir', str(args.destination.parent / 'unused_tensorboard'),
     ]

@@ -1,0 +1,33 @@
+{
+  "label_source": "single AI visual reviewer",
+  "frames_per_video": 8,
+  "samples": {
+    "top": "First 50 rows of published top_targets.csv ranked by t2v target weight.",
+    "random": "50 rows sampled without replacement from published sampled_targets.csv, seed 24."
+  },
+  "blinded": [
+    "sample stratum",
+    "candidate captions",
+    "teacher weight",
+    "video ID",
+    "train batch"
+  ],
+  "method": "Compare anchor query with the visible eight uniformly sampled candidate frames. Mark unsupported central details uncertain.",
+  "counts": {
+    "top": {
+      "uncertain": 12,
+      "relevant": 26,
+      "irrelevant": 12,
+      "relevant_among_decidable": 0.6842105263157895
+    },
+    "random": {
+      "irrelevant": 45,
+      "uncertain": 2,
+      "relevant": 3,
+      "relevant_among_decidable": 0.0625
+    }
+  },
+  "original_human_labels_unchanged": true,
+  "label_sha256_before_unblinding": "bea868346d4ac27124aa7d5e611f4e9497e7e195961f63954585ff167b437a3a",
+  "limitations": "A single AI rater, frame-only evidence, and training audit strata. This is not a benchmark metric or independent human ground truth."
+}

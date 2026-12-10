@@ -1,0 +1,101 @@
+item_id,judgement,visual_reason,sample_group,train_batch,candidate_video,anchor_video,candidate_t2v_weight
+candidate-001,uncertain,"Football sprint drill, end zone unclear",top,775,video6629,video9429,0.399998
+candidate-002,irrelevant,"Person gesturing indoors, no car",random,342,video2391,video8152,0.045784
+candidate-003,relevant,Two female performers share the TV stage with a third performer,top,221,video9573,video8101,0.399513
+candidate-004,irrelevant,"Two studio hosts, no depicted aiming scene",random,698,video4681,video4235,0.030404
+candidate-005,irrelevant,News coverage of an audience rather than the described two-person exchange,random,279,video849,video1987,0.024236
+candidate-006,irrelevant,"Child and woman at a meal, no seated brown-clad male speaker",random,379,video8522,video7012,0.010202
+candidate-007,irrelevant,A handheld screen browsing sequence,random,247,video8722,video8154,0.202725
+candidate-008,irrelevant,"Animated game interface, no visible machine operator",random,916,video607,video679,0.013203
+candidate-009,relevant,TV reporting with a woman featured in the news footage,top,741,video2937,video4662,0.399487
+candidate-010,relevant,Visible Minecraft gameplay,top,133,video4376,video5761,0.399599
+candidate-011,irrelevant,Wooded hillside without the described hedges,top,792,video9546,video11,0.399465
+candidate-012,irrelevant,Lifestyle video end card rather than a dress demonstration,random,950,video4333,video3557,0.010154
+candidate-013,uncertain,Guitar playing is visible; singing is not established,top,955,video328,video1279,0.399956
+candidate-014,relevant,A woman stands at the entrance before going through the doors,top,339,video1828,video3315,0.399943
+candidate-015,irrelevant,Roofers work standing on a roof,random,457,video4967,video9294,0.019681
+candidate-016,irrelevant,Studio presenters stay upright at a demonstration table,random,999,video6142,video5036,0.026279
+candidate-017,irrelevant,Interview and family stills without a girl bouncing,random,197,video7452,video6373,0.012909
+candidate-018,uncertain,"Guitar playing is clear, but the song and lyrics are not established",top,291,video868,video8892,0.399905
+candidate-019,relevant,Basketball dunk montage shows players finishing at the rim,top,500,video1667,video2311,0.399887
+candidate-020,uncertain,In-car racing footage does not clearly show a Formula car on a public street,top,134,video629,video5282,0.399726
+candidate-021,irrelevant,A collage of stage costumes rather than the specified TV discussion,random,322,video3039,video3345,0.053332
+candidate-022,irrelevant,A home commentary segment rather than visible television singing,random,188,video3260,video4660,0.025337
+candidate-023,uncertain,"Stroller controls and fabric are adjusted, but a full folding action is unclear",top,641,video5944,video7950,0.4
+candidate-024,uncertain,"Game menus are shown, but the girlfriend claim depends on missing context",top,181,video2607,video8565,0.399466
+candidate-025,irrelevant,Gameplay is combat or role-playing rather than serving food,random,600,video3341,video6235,0.023463
+candidate-026,irrelevant,Newscast montage without a fireworks display,random,353,video2937,video6021,0.225755
+candidate-027,uncertain,Gameplay is visible; an off-screen commentator is unverified,random,247,video262,video9454,0.022789
+candidate-028,irrelevant,A race car is driven on a paved track rather than kicking up dirt in a field,random,118,video3789,video8882,0.012909
+candidate-029,relevant,The cook stirs food in a pan on the stove,top,964,video2129,video319,0.399973
+candidate-030,irrelevant,The wrestlers compete within the marked wrestling mat,top,707,video4750,video4645,0.399941
+candidate-031,irrelevant,Presenter reviews Marvel film scenes,random,191,video9951,video7313,0.050954
+candidate-032,relevant,A handheld device and its on-screen operation are demonstrated,random,780,video4111,video5214,0.038439
+candidate-033,irrelevant,Game combat sequence without a scale,random,825,video4870,video5078,0.052197
+candidate-034,relevant,Bill Murray appears as a guest on the Letterman set,top,961,video3895,video8561,0.399855
+candidate-035,irrelevant,ESPN sports-science presentation rather than the specified comedy,random,109,video2659,video9360,0.140525
+candidate-036,irrelevant,Soccer highlight montage rather than a product demonstration,random,595,video6632,video3226,0.020708
+candidate-037,irrelevant,Resort pools and buildings rather than an urban marketplace,random,144,video5216,video631,0.08694
+candidate-038,irrelevant,A woman addresses an auditorium in a drama scene,random,898,video2064,video7252,0.026213
+candidate-039,irrelevant,Family photos and road footage without a television preview presentation,random,389,video5955,video26,0.012121
+candidate-040,irrelevant,The woman is in a landscaped courtyard rather than by a storage building,top,133,video6814,video1529,0.399555
+candidate-041,relevant,Face-camera footage accompanies a video game,top,556,video1177,video2053,0.399714
+candidate-042,relevant,A man sits and looks toward an off-camera interlocutor,random,943,video773,video91,0.102695
+candidate-043,uncertain,"Two people dance at a wedding, but the specific dance is not established",top,499,video642,video6002,0.399383
+candidate-044,irrelevant,"Two singers perform onstage, rather than a singer serenading an audience member",top,863,video3034,video6721,0.399425
+candidate-045,irrelevant,A seated indoor group without a pool,random,882,video8400,video6018,0.035329
+candidate-046,relevant,Young competitors are shown wrestling on a mat,top,407,video7604,video3556,0.399957
+candidate-047,irrelevant,A stylized game scene rather than a gown presentation,random,844,video7809,video4790,0.054017
+candidate-048,irrelevant,Game combat footage without people discussing money,random,673,video7660,video6859,0.01943
+candidate-049,relevant,A car drives along an open road with motion-blurred scenery,top,363,video2438,video1146,0.399737
+candidate-050,relevant,A person with a microphone gives a stage presentation,top,318,video8216,video5179,0.399459
+candidate-051,irrelevant,A TV singer talks with a judge; posing is not the main action,random,122,video963,video4381,0.044332
+candidate-052,relevant,A car is shown driving along a paved road,top,329,video9989,video9199,0.399975
+candidate-053,relevant,Bill Murray appears speaking on a talk-show set,top,941,video1285,video3895,0.39999
+candidate-054,irrelevant,A guitar performance dominates the clip rather than the described seated group,top,3,video9094,video3154,0.399724
+candidate-055,uncertain,"Piano playing is clear, but a woman singing is not established",top,754,video3746,video4661,0.39985
+candidate-056,irrelevant,"Film trailer scenes and review text, not a food show",random,228,video3032,video9042,0.035795
+candidate-057,relevant,Lyrics appear successively on the screen in a karaoke-style video,top,225,video6488,video1874,0.399728
+candidate-058,relevant,A woman speaks in a serious interview-style segment,top,632,video3414,video7932,0.399666
+candidate-059,irrelevant,A man stands by vehicles rather than stairs,random,811,video8849,video2415,0.212179
+candidate-060,relevant,A broadcast basketball game shows players on the court,top,319,video1623,video8957,0.399528
+candidate-061,relevant,Anime characters converse with subtitles,top,845,video1478,video8379,0.399416
+candidate-062,irrelevant,Dramatic movie scenes rather than cooking,random,314,video2036,video1591,0.061032
+candidate-063,irrelevant,An animated Lego scene is shown without a child playing,top,892,video5397,video5183,0.399366
+candidate-064,irrelevant,A man wearing dark glasses stands at an event rather than sitting at a desk,top,348,video4248,video1830,0.399577
+candidate-065,irrelevant,People appear in a crowd rather than animals in a house,random,393,video4137,video3044,0.191247
+candidate-066,relevant,Face-camera commentary accompanies gameplay,top,877,video406,video8842,0.39942
+candidate-067,irrelevant,A single woman appears in a web video rather than a child in pictures with different people,random,386,video6245,video5291,0.022557
+candidate-068,irrelevant,A guitar player is seated in a living room rather than on a stage,top,576,video3898,video716,0.399943
+candidate-069,irrelevant,An orchestra and singer perform at a concert,random,557,video6782,video6452,0.151197
+candidate-070,irrelevant,"The cooking action shows a vanilla pod being slit, rather than leaves being cut",top,421,video554,video8199,0.399482
+candidate-071,relevant,Several musicians perform live onstage,top,21,video964,video9939,0.399698
+candidate-072,relevant,A woman addresses the camera directly,random,940,video319,video1110,0.267535
+candidate-073,relevant,Animated characters depart in small flying vehicles,top,234,video9116,video842,0.399626
+candidate-074,irrelevant,A woman applies makeup indoors without a puppy,random,738,video6424,video2851,0.023599
+candidate-075,uncertain,"A woman performs and gestures onstage, but the stated dancing or variety setting is not clear",top,803,video2673,video3340,0.39948
+candidate-076,irrelevant,A computer media-library interface rather than a SpongeBob cartoon scene,random,95,video3250,video3421,0.026113
+candidate-077,relevant,Minecraft gameplay and menus are visible,top,999,video6182,video6633,0.399824
+candidate-078,irrelevant,A singer records with headphones in a studio rather than performing in a black dress on a stage,top,860,video4661,video8271,0.399922
+candidate-079,uncertain,"Cooking in a kitchen is visible, but the requested subject detail is unclear",top,202,video1581,video8554,0.39958
+candidate-080,irrelevant,Human singers appear in television thumbnails rather than animated singing characters,random,89,video1841,video2344,0.012369
+candidate-081,relevant,A man uses a handheld microphone onstage,top,957,video9895,video5611,0.399662
+candidate-082,irrelevant,A screen capture does not show a child watching two televisions,random,642,video5383,video2163,0.036979
+candidate-083,relevant,SpongeBob characters appear in a comic animated game sequence,top,332,video180,video2599,0.399576
+candidate-084,irrelevant,Wrestling competition rather than people carrying sacks outdoors,random,624,video3633,video4916,0.046716
+candidate-085,irrelevant,Portraits of a woman rather than floating leaves and balls,random,164,video1217,video5922,0.024386
+candidate-086,uncertain,"A formal stage lecture is shown, but the specific subject description is unclear",top,239,video6316,video9634,0.39984
+candidate-087,irrelevant,A TEDx lecture rather than the specified bedroom and fireworks scene,random,211,video2708,video8432,0.090258
+candidate-088,irrelevant,A seated conversation without a rear-view mirror,random,403,video9869,video6448,0.301709
+candidate-089,irrelevant,Film scenes rather than the described family lunch,random,209,video4977,video2021,0.020863
+candidate-090,irrelevant,Dark movie trailer rather than kitchen cooking,random,210,video3652,video495,0.059485
+candidate-091,irrelevant,A motocross-style motorbike is being ridden rather than a bicycle,top,653,video1901,video4671,0.399469
+candidate-092,uncertain,"The horse is animated, but hunger is not established",top,910,video1141,video1390,0.399815
+candidate-093,irrelevant,Animated racing gameplay rather than a channel outro,random,970,video5618,video5634,0.099694
+candidate-094,relevant,A singer and supporting musicians perform on a live stage,top,999,video8731,video5355,0.399754
+candidate-095,irrelevant,"Paper folding is visible, but the paper is green",random,38,video1440,video9914,0.340238
+candidate-096,irrelevant,Dramatic video-game scenes rather than basketball,random,378,video2494,video4420,0.056918
+candidate-097,irrelevant,A woman speaks alone on a stage rather than to someone in a crowd,top,954,video1216,video3995,0.399913
+candidate-098,relevant,A young woman sits on a bed,top,973,video5143,video2339,0.399701
+candidate-099,relevant,A man demonstrates cooking in a kitchen,top,874,video6557,video2765,0.399552
+candidate-100,uncertain,"A man gives an interview, but the lightsaber topic is not clear",random,613,video4174,video5841,0.260614

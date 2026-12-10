@@ -115,6 +115,18 @@ $fire = '.cache/fire_1ka_20261210'
 
 두 분할과 순위 파일의 질의 문장·정답 영상 ID를 순서까지 검증하고, `(질의 문장, 예측 영상 ID)`로 FIRE를 조회한다. 공식 정답이 1위면 적중으로 처리한다. FIRE 관련, 비관련, 판정 불일치와 미판정을 구분한다. 공식 R@1은 전체 1,000개에서, paired Correct@1은 두 모델 모두 1위 관련성을 확정할 수 있는 공통 질의에서 계산한다. 모델별 FIRE 판정률과 공통 판정률을 함께 보고한다. 이 평가에서 생긴 외부 라벨은 공식 1K-A의 보조 분석에 사용한다.
 
+### 추론 프레임 수와 teacher 후보 점검
+
+같은 `fifth_clip_s24` 체크포인트와 내부 검증 1,000개 질의에서 균등 추론 프레임 수만 바꿨다. 12장 R@1/5/10은 **43.7/69.0/79.5%**, 24장은 **44.9/70.5/79.9%**였다. R@1 차이 **+1.2%p**의 paired 95% CI는 **[−0.1, +2.5]%p**였다. 24장 평가는 배치 4에서 4분 7초, 최대 장치 메모리 2,862 MiB였다. [내부 비교 기록](results/frame_teacher_20261210/internal_frame_comparison.json)
+
+내부 결과를 본 뒤 24장을 고정해, 두 GradCache-32 + CLIP 9K 체크포인트의 5 epoch 결과를 공식 1K-A에서 짝지어 비교했다. Seed 24의 R@1은 **45.4% → 45.8%**, seed 25는 **46.1% → 45.7%**였고 두 seed 평균은 **45.75%**로 같았다. 평균 차이의 질의 단위 paired 95% CI는 **[−1.3, +1.3]%p**였다. FIRE의 공통 판정 표본에서 24−12 Correct@1은 seed 24 **−0.44%p**, seed 25 **0.00%p**였다. [공식 1K-A 비교](results/frame_teacher_20261210/official_frame_comparison.json) · [FIRE 보조 분석](results/frame_teacher_20261210/official_fire_frame_diagnostic.json)
+
+학습 배치의 teacher 가중치 상위 50개와 기존 무작위 후보에서 고정 추출한 50개는 후보 캡션·가중치를 가리고, 질의와 균등 프레임 8장으로 AI가 예비 판정했다. 상위 50개는 관련 26개, 비관련 12개, 판정 불가 12개였다. 무작위 50개는 각각 3개, 45개, 2개였다. 판정 범위는 추출한 학습 표본이며, 사람 판정용 원본은 보존했다. [AI 예비 판정](results/frame_teacher_20261210/teacher_frame_audit.json)
+
+상위군에서 판정 가능한 38개를 비교했을 때, frozen CLIP의 8장 중 최대 영상–질의 cosine AUC는 **0.702**, 기존 캡션 관련도 AUC는 **0.798**이었다. 차이는 **−0.096**(paired 95% CI [−0.330, +0.125])이었다. 이번 학습 표본에서 최대 프레임 점수를 추가 정답 필터로 채택할 근거가 약해 GPU 학습은 기존 판정을 유지했다. [영상 점수 비교](results/frame_teacher_20261210/teacher_video_probe.json)
+
+**`seventh` 결론.** FIRE 사람 판정에서 공식 정답을 놓친 1위 영상 중 실제로 질의와 관련된 경우를 확인했다. 같은 질의를 다중 정답으로 채점해도 soft target의 상대 순위는 달라지지 않았다. 24장 추론은 공식 두 seed 평균 R@5에서 **+0.50%p**, R@10에서 **+0.75%p**였지만, R@1은 같았고 평균 실행 시간은 약 1.6배였다. 주 지표 R@1과 실행 비용을 기준으로 **GradCache-32 + CLIP, 추론 12장**을 유지한다. [FIRE 비교](results/seventh_fire_1ka_20261210/fire_comparison.json) · [프레임 비교](results/frame_teacher_20261210/official_frame_comparison.json)
+
 ## Fifth pilot
 
 Chuang et al.의 DCL Fig. 3에서 positive 샘플 하나를 쓰는 식을 X-Pool의 양방향 loss에 적용한다. 배치 크기 `B`에서 한 질의당 `N = B - 1`개 비교 후보의 지수 합을 `U`, 대각선 positive의 지수 항을 `P`, 기존 CLIP의 logit scale을 `s`로 두고 아래 식을 적용한다.
