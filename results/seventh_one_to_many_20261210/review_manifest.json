@@ -1,0 +1,37 @@
+{
+  "created_at_utc": "2026-12-10T03:42:16.111851+00:00",
+  "base_commit": "1233fe1",
+  "status": "ai_frame_review_complete_human_review_pending",
+  "rater": {
+    "kind": "single AI visual rater (Codex)",
+    "evidence": "Only the query text and six sampled frames shown in the blind review",
+    "hidden_during_labeling": [
+      "model identity",
+      "candidate annotation captions",
+      "ambiguity score",
+      "rank and scoring key"
+    ],
+    "workflow": "All 112 labels were recorded before opening the scoring key for scoring.",
+    "rule": "Relevant if the visible main content supports the query. Irrelevant if the main action or subject visibly differs. Uncertain for unresolved central details, including sound or speech not established by the frames.",
+    "human_adjudication": "Pending. Human labels.csv was kept blank and unchanged."
+  },
+  "inputs": {
+    "blind_index_sha256": "07b0e8bfb256514db7abf61c241a1f539aa661eca65ed842db6987b28820b3af",
+    "scoring_key_sha256": "9fa2a0acb01cca2dd24c70d26566810ef4c8c6914779628a8fe73dfd460e4d6b",
+    "ai_labels_sha256": "58afddf172a69119ab2b668beaed03167eea849b8517d2d49d1b3af6ce311f92"
+  },
+  "coverage": {
+    "sampled_failure_queries": 90,
+    "reviewed_pairs": 112,
+    "jointly_scorable_queries": 65,
+    "jointly_scorable_pct": 72.22222222222223
+  },
+  "sensitivity_to_uncertain_pairs": {
+    "estimand": "soft-target minus CLIP Hit@1 across all 90 sampled failure queries",
+    "interpretation": "Range across binary completions of uncertain labels, not a confidence interval. A shared candidate uses the same relevance label in both arms.",
+    "delta_pp_range": [
+      -13.333333333333334,
+      4.444444444444445
+    ]
+  }
+}

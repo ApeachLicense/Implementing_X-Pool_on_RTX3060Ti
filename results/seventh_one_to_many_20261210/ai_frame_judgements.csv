@@ -1,0 +1,113 @@
+item_id,judgement,visual_reason
+item-001,relevant,Computer desktop and file menus are actively demonstrated
+item-002,relevant,Bearded man appears to talk directly to camera
+item-003,relevant,Animated characters face each other and appear to converse
+item-004,irrelevant,"Rider uses a motorcycle, not a bicycle"
+item-005,relevant,Men react to and discuss food in a tasting segment
+item-006,relevant,Woman demonstrates stovetop cooking to camera
+item-007,relevant,Children play or perform together outdoors by a garden
+item-008,relevant,Hands repeatedly fold a piece of red paper
+item-009,relevant,Recipe footage shows preparation and cooking in a pan
+item-010,relevant,A woman presents a stroller in a product demonstration
+item-011,irrelevant,Only one visible presenter speaks throughout the sampled frames
+item-012,relevant,Reddish-orange fish are visible swimming in the tank
+item-013,irrelevant,Animals in a yard without the boy or the described interaction
+item-014,relevant,Men are visibly standing throughout the scene
+item-015,relevant,"Animated elephants, giraffes, birds and other animals"
+item-016,irrelevant,"News presenter is seated on a screen, not walking onto a stage"
+item-017,relevant,A seated bearded man is speaking on a talk show
+item-018,relevant,Woman presents and demonstrates a stroller
+item-019,irrelevant,Political panel discusses an election without a Clinton comedy montage
+item-020,uncertain,Woman presents a spray product but the specific praise about smell is unclear without audio
+item-021,irrelevant,Nepal tourism promotion rather than a resort dining presentation
+item-022,relevant,A changing game board shows animated gameplay
+item-023,irrelevant,"A tasting reaction segment, with no food slamming as the shown main action"
+item-024,irrelevant,"A tech news presenter in red, with no pointing gesture in the sampled frames"
+item-025,relevant,First-person shooter footage shows a player searching rooms while aiming a long gun
+item-026,irrelevant,"The montage includes other sports such as lacrosse and American football, not multiple soccer clips"
+item-027,relevant,A young girl sings into a microphone on a TV talent stage
+item-028,relevant,The GTA character mounts and operates a motorcycle in the garage
+item-029,uncertain,"A female group performs on television, but the competition setting is unclear"
+item-030,relevant,Two female subjects walk down the street together
+item-031,relevant,A man drives a car on a test track with racing-style footage
+item-032,irrelevant,"One guitarist is shown repeatedly, while the query describes multiple people playing"
+item-033,uncertain,"A man drives a Jeep SUV, but spoken language cannot be verified from frames"
+item-034,uncertain,"The footage shows intimacy, but a woman viewing it through a hole is not established"
+item-035,uncertain,"A woman is beside a dark horse, but the alleged carrot and feeding are not visible"
+item-036,relevant,Animated pony-like animals are the main characters
+item-037,uncertain,"City traffic is visible, but the available view does not establish a traffic circle"
+item-038,relevant,Soccer players and multiple pitch or goal shots are visible
+item-039,uncertain,"Cooking in a pan is clear, but silence cannot be verified from frames"
+item-040,irrelevant,A slideshow about wolves does not visibly show a barking dog
+item-041,relevant,Animated baby Muppets are presented inside a theater-style frame
+item-042,uncertain,"The footage shows stirring vegetables in a pot, but not the person cutting them"
+item-043,relevant,A man stands and speaks onstage
+item-044,irrelevant,A dramatic trailer montage does not show the described glass-door collision and greeting
+item-045,uncertain,"Two women appear to argue, but yelling cannot be established from sampled stills"
+item-046,uncertain,"Fashion runway and models are clear, but electronic music cannot be established from frames"
+item-047,relevant,A young boy and his kite are shown on and around a bridge
+item-048,irrelevant,"Stills, movie excerpts and printed quotations make up the clip rather than footage centered on a visible man talking"
+item-049,relevant,Face-camera commentary accompanies visible gameplay
+item-050,irrelevant,The segment uses photographs of an adult rock band rather than showing youths playing together
+item-051,relevant,Animated characters visibly interact with conversational expressions
+item-052,relevant,Bride and groom are dancing at a wedding reception with attendees gathered around
+item-053,uncertain,"The woman cooks and adds ingredients, but the added ingredient cannot be identified as salt"
+item-054,relevant,Children sing into microphones on a television stage
+item-055,relevant,Gameplay is shown with a male face-camera commentary inset
+item-056,uncertain,"A TED opening sequence is visible, but the theme song is the core claim and cannot be heard"
+item-057,irrelevant,The slideshow shows several different cars rather than repeated images of the same car
+item-058,uncertain,"An intimate scene is visible, but the watcher and hole are not clear in the dark frames"
+item-059,relevant,Male athletes are shown practicing exercises in a gym
+item-060,irrelevant,A film quotation montage does not show a man saying goodbye to his mother
+item-061,relevant,A group of people is shown walking during a fashion walk
+item-062,uncertain,"A cooking tutorial displays ingredients, but no cake or baking step is identifiable in the sampled frames"
+item-063,irrelevant,Science slides about DNA are shown without two visible scientists conversing
+item-064,relevant,A young girl sings on a Voice-style stage with the show's judges
+item-065,relevant,Women perform a dance routine in a studio
+item-066,uncertain,"An older man and woman interact, but the family relationship and farewell are not clear"
+item-067,irrelevant,The baby handles and mouths a handheld object without a hanging mobile
+item-068,relevant,A NASA presenter explains a space topic with spacecraft and planet visuals
+item-069,irrelevant,The graphic depicts a fish barrier in a waterway rather than a person showing an object in a tank
+item-070,relevant,A person points out vehicle engine components
+item-071,irrelevant,"The video shows Mega Man II gameplay, not Mario gameplay"
+item-072,uncertain,"A recipe shows dough and heating oil, but the item being prepared is not established as a cake"
+item-073,irrelevant,The visible demonstration is cosmetic contouring and makeup rather than a skincare routine
+item-074,uncertain,"A seated woman speaks in interview footage, but volume and yelling cannot be assessed"
+item-075,uncertain,"A man moves through a hallway, but the named character is not established"
+item-076,relevant,Onions are added to oil in a pan during a recipe demonstration
+item-077,irrelevant,"A person handles skunks, with no chicks or kitten visible"
+item-078,irrelevant,"The woman applies cosmetic eye primer in a tutorial, rather than discovering an abrasion"
+item-079,irrelevant,A surfer rides a wave rather than a man running from water
+item-080,irrelevant,An animated bird character is shown rather than a puppet
+item-081,relevant,An interview with a player is paired with retrospective coverage of a volleyball event
+item-082,uncertain,"Football and a brief soccer goalmouth appear, but a player scoring is not established"
+item-083,irrelevant,The sequence demonstrates under-eye patches without dancing
+item-084,irrelevant,The reporter is wearing blue and is not shown pointing at the camera
+item-085,relevant,The live dog repeatedly opens its mouth with bark-like head movement
+item-086,uncertain,"The two anchors are clear, but the necktie color is indistinct in the wide shot"
+item-087,uncertain,"A group uses computers, but the scene may be a classroom or lab rather than an office"
+item-088,irrelevant,The woman interviews a man at a table rather than speaking directly to the camera
+item-089,uncertain,"Women speak to camera, but the stated topic about alcohol is not apparent from frames"
+item-090,uncertain,"Chopped vegetables appear in a recipe, but a man cutting and mixing them is not visible"
+item-091,relevant,Animated young characters visibly converse
+item-092,relevant,The woman holds up and discusses a spray product
+item-093,relevant,Forest-covered mountains surround a visible body of water
+item-094,uncertain,"Soccer action is clear, but scoring cannot be confirmed in the sampled frames"
+item-095,uncertain,"A man lectures in a classroom, but whether he discusses professors requires audio or text"
+item-096,relevant,A woman dances next to a man at a reception
+item-097,relevant,A woman presents commentary alongside film and studio images
+item-098,relevant,A man speaks into a microphone onstage
+item-099,relevant,A young presenter in checked clothing and glasses speaks alongside a digestive-tract diagram
+item-100,relevant,A game board and play state visibly change
+item-101,uncertain,"A crowded boat and lifejackets are visible, but a woman nearly falling while climbing out is not clear"
+item-102,relevant,Tomato sauce is poured into a pan already containing cooked ingredients
+item-103,relevant,A woman faces the camera and explains a garment she holds up
+item-104,uncertain,"A lecturer gestures in front of a board, but no math equation is legible"
+item-105,irrelevant,"The scene depicts personified emotions and a creature conversing, rather than cartoon children"
+item-106,irrelevant,"The software shows layers of a static product composite, rather than discernible moving graphics"
+item-107,irrelevant,The television scene shows adults in dialogue without a woman and child playing
+item-108,uncertain,"A man gives a stage talk, but the slides do not establish that it concerns a new system"
+item-109,relevant,An animated sequence is shown within the Minecraft game world
+item-110,uncertain,"A man appears in a mock financial news segment, but discussion of a new system is not established"
+item-111,uncertain,"A TV segment is visible, but the program's ending cannot be identified"
+item-112,uncertain,"A first-person motorcycle ride is clear, but discussion of its features cannot be inferred from frames"

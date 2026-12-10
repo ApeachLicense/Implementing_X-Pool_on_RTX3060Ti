@@ -68,6 +68,8 @@ Smoke의 종료 코드, 재계산 검사, 유한한 loss, VRAM, 체크포인트�
 
 `sixth`에서 저장한 내부 평가 1,000개 질의의 top-1과 out-of-fold confidence를 재사용한다. TF-IDF 모호도 기준 3분위를 고정하고, 각 구간에서 두 모델 중 하나라도 공식 정답을 놓친 질의를 seed 24로 최대 30개 추출한다. 같은 질의에 두 모델이 추천한 동일한 후보는 한 번만 판정한다.
 
+**AI 예비 판정 (2026-12-10).** 단일 AI 판정자가 질의 문장과 블라인드 프레임 6장을 보고 112개 후보를 관련 50개, 비관련 31개, 판정 불가 31개로 분류했다. 두 모델을 모두 채점할 수 있는 65/90개 표본 질의에서 다중 정답 Hit@1은 CLIP **67.7%**(44/65), soft target **61.5%**(40/65)였다. 차이는 **−6.2%p**(층화 paired bootstrap 95% CI [−13.8, +1.5]%p)였다. 고모호 구간 24개에서는 두 모델 모두 **75.0%**였다. 판정 불가 항목의 가능한 정답 배정에 따라 전체 추출 표본 90개의 차이는 **−13.3~+4.4%p** 범위다. 이 범위는 신뢰구간과 별개다. 결과는 고정 체크포인트 두 개와 단일 AI 판정에 한정되며 독립 사람 판정이 남아 있다. [예비 채점](results/seventh_one_to_many_20261210/ai_paired_hit_at_1.json) · [판정 절차 및 민감도](results/seventh_one_to_many_20261210/review_manifest.json)
+
 ```powershell
 $py = '..\xpool\.venv\Scripts\python.exe'
 & $py seventh_eval.py prepare

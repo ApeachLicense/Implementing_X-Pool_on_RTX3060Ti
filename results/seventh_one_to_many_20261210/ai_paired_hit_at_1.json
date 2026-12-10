@@ -1,0 +1,181 @@
+{
+  "review_items": 112,
+  "judgements": {
+    "": 0,
+    "relevant": 50,
+    "irrelevant": 31,
+    "uncertain": 31
+  },
+  "bootstrap_draws": 10000,
+  "estimand": "paired complete cases in the sampled failure queries",
+  "overall": {
+    "scorable_queries": 65,
+    "model_order": [
+      "clip",
+      "soft_target"
+    ],
+    "single_hit_at_1_pct": [
+      9.230769230769232,
+      0.0
+    ],
+    "multi_hit_at_1_pct": [
+      67.6923076923077,
+      61.53846153846154
+    ],
+    "multi_hit_at_1_delta_pp": -6.153846153846154,
+    "multi_hit_at_1_delta_ci_pp": [
+      -13.846153846153847,
+      1.5384615384615385
+    ],
+    "delta_change_from_single_pp": 3.076923076923077,
+    "delta_change_from_single_ci_pp": [
+      -4.615384615384615,
+      10.76923076923077
+    ],
+    "single_correct_minus_confidence_pp": [
+      -19.470953741912417,
+      -29.33229417528929
+    ],
+    "multi_correct_minus_confidence_pp": [
+      38.99058471962605,
+      32.206167363172256
+    ],
+    "gap_slope_per_additional_video": {
+      "single": [
+        0.0006783367815509753,
+        0.0017269016720106488
+      ],
+      "multi": [
+        0.0025424238087388465,
+        0.004637435454208892
+      ],
+      "multi_minus_single": [
+        0.0018640870271878717,
+        0.002910533782198244
+      ],
+      "multi_minus_single_ci": [
+        [
+          -0.0004126938868347738,
+          0.005914767999398197
+        ],
+        [
+          0.0015544378205983077,
+          0.005325150642657321
+        ]
+      ]
+    }
+  },
+  "tertiles": [
+    {
+      "tertile": 1,
+      "gallery_queries": 334,
+      "eligible_failures": 156,
+      "sampled_queries": 30,
+      "scorable_queries": 21,
+      "model_order": [
+        "clip",
+        "soft_target"
+      ],
+      "single_hit_at_1_pct": [
+        19.047619047619047,
+        0.0
+      ],
+      "multi_hit_at_1_pct": [
+        71.42857142857143,
+        52.38095238095239
+      ],
+      "multi_hit_at_1_delta_pp": -19.047619047619047,
+      "multi_hit_at_1_delta_ci_pp": [
+        -38.095238095238095,
+        -4.761904761904762
+      ],
+      "delta_change_from_single_pp": 0.0,
+      "delta_change_from_single_ci_pp": [
+        -14.285714285714286,
+        14.285714285714286
+      ],
+      "single_correct_minus_confidence_pp": [
+        -20.547125593948078,
+        -41.062312526288515
+      ],
+      "multi_correct_minus_confidence_pp": [
+        31.833826787004316,
+        11.318639854663866
+      ]
+    },
+    {
+      "tertile": 2,
+      "gallery_queries": 333,
+      "eligible_failures": 193,
+      "sampled_queries": 30,
+      "scorable_queries": 20,
+      "model_order": [
+        "clip",
+        "soft_target"
+      ],
+      "single_hit_at_1_pct": [
+        10.0,
+        0.0
+      ],
+      "multi_hit_at_1_pct": [
+        55.00000000000001,
+        55.00000000000001
+      ],
+      "multi_hit_at_1_delta_pp": 0.0,
+      "multi_hit_at_1_delta_ci_pp": [
+        -15.0,
+        15.0
+      ],
+      "delta_change_from_single_pp": 10.0,
+      "delta_change_from_single_ci_pp": [
+        0.0,
+        25.0
+      ],
+      "single_correct_minus_confidence_pp": [
+        -21.110675588182033,
+        -31.96576802680866
+      ],
+      "multi_correct_minus_confidence_pp": [
+        23.88932441181796,
+        23.03423197319134
+      ]
+    },
+    {
+      "tertile": 3,
+      "gallery_queries": 333,
+      "eligible_failures": 262,
+      "sampled_queries": 30,
+      "scorable_queries": 24,
+      "model_order": [
+        "clip",
+        "soft_target"
+      ],
+      "single_hit_at_1_pct": [
+        0.0,
+        0.0
+      ],
+      "multi_hit_at_1_pct": [
+        75.0,
+        75.0
+      ],
+      "multi_hit_at_1_delta_pp": 0.0,
+      "multi_hit_at_1_delta_ci_pp": [
+        -12.5,
+        12.5
+      ],
+      "delta_change_from_single_pp": 0.0,
+      "delta_change_from_single_ci_pp": [
+        -12.5,
+        12.5
+      ],
+      "single_correct_minus_confidence_pp": [
+        -17.162868499489868,
+        -16.873966575232156
+      ],
+      "multi_correct_minus_confidence_pp": [
+        57.83713150051013,
+        58.126033424767854
+      ]
+    }
+  ]
+}
