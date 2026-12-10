@@ -1,4 +1,4 @@
-"""Export the internal MSR-VTT pilot score matrix through the normal evaluator."""
+"""Export pilot checkpoint scores on internal MSR-VTT or official 1K-A."""
 import argparse
 import csv
 from pathlib import Path
@@ -21,16 +21,24 @@ def main():
         'sixth_soft_s24',
     ))
     parser.add_argument('destination', type=Path)
+    parser.add_argument('--split', choices=('internal', '1ka'), default='internal',
+                        help='Evaluation split. Both modes use the original pilot checkpoints.')
     args = parser.parse_args()
     if Path.cwd() != ROOT:
         parser.error('Run from the repository root')
     if args.destination.exists():
         parser.error(f'Score file already exists: {args.destination}')
-    with (SPLIT_DIR / 'validation.csv').open(encoding='utf-8', newline='') as stream:
+    if args.split == '1ka':
+        queries_csv = ROOT / 'data/MSRVTT/MSRVTT_JSFUSION_test.csv'
+        eval_split = '9k'
+    else:
+        queries_csv = SPLIT_DIR / 'validation.csv'
+        eval_split = RANDOM
+    with queries_csv.open(encoding='utf-8', newline='') as stream:
         queries = list(csv.DictReader(stream))
     video_ids = [row['video_id'] for row in queries]
     if len(video_ids) != 1000 or len(set(video_ids)) != 1000:
-        raise ValueError('Expected 1,000 unique internal query/video pairs')
+        raise ValueError('Expected 1,000 unique query/video pairs on the selected split')
 
     checkpoint = torch.load(ROOT / 'outputs' / args.experiment / 'checkpoint-epoch1.pth',
                             map_location='cpu')
@@ -47,7 +55,7 @@ def main():
 
     def capture(sims):
         if sims.shape != (1000, 1, 1000) or not torch.isfinite(sims).all():
-            raise ValueError('Unexpected shape or non-finite internal scores')
+            raise ValueError('Unexpected shape or non-finite scores')
         result = original_metrics(sims)
         scores = sims[:, 0, :].cpu()
         order = scores.argsort(dim=1, descending=True)
@@ -67,7 +75,7 @@ def main():
 
     metrics.t2v_metrics = capture
     sys.argv = [
-        'test.py', '--exp_name', args.experiment, '--msrvtt_train_file', RANDOM,
+        'test.py', '--exp_name', args.experiment, '--msrvtt_train_file', eval_split,
         '--load_epoch', '1', '--batch_size', '4', '--eval_batch_size', '4', '--num_workers', '2',
         '--seed', '24', '--videos_dir', str(default_asset('data/MSRVTT/vids')),
         '--clip_model_path', str(default_asset('openai/clip-vit-base-patch32')),

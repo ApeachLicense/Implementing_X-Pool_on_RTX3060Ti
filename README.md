@@ -85,6 +85,36 @@ $py = '..\xpool\.venv\Scripts\python.exe'
 
 `prepare --help`에서 점수 파일, calibration CSV 디렉터리, 영상 및 생성 경로를 지정할 수 있다. 이 실행은 CPU에서 기존 결과와 로컬 영상 파일을 읽는다. 판정용 프레임은 `.cache/`에 보관한다. [분석 계획](TODO.md#1-기존-체크포인트로-one-to-many-분석)
 
+### 공식 1K-A FIRE 보조 평가
+
+같은 `fifth_clip_s24`와 `sixth_soft_s24`의 1,000-update 체크포인트로 공식 1K-A 순위를 내보내 FIRE의 사람 관련성 라벨과 대조한다. 평가에 쓰는 분할을 `--split 1ka`로 지정한다. `--split internal`이 기본이며 기존 내부 검증 명령과 호환된다.
+
+로컬 1K-A와 FIRE가 사용한 JSFusion 분할의 질의–정답 1,000쌍은 순서까지 일치했다. 두 체크포인트의 공식 R@1/5/10을 재현했다. FIRE 사람 판정으로 공식 오답 가운데 CLIP **211개**, soft target **214개**의 1위 영상이 질의와 관련 있다고 확인했다.
+
+| 평가 범위와 지표 | CLIP | Soft target |
+| --- | ---: | ---: |
+| 공식 R@1 · 전체 1,000개 | 41.3% | 40.4% |
+| 원본 FIRE 이진 판정이 있는 top-1 · 전체 1,000개 | 89.9% | 90.1% |
+| 공식 정답과 FIRE를 합쳐 확정 가능한 top-1 · 전체 1,000개 | 91.2% | 91.5% |
+| 단일 정답 R@1 · 양쪽 판정 가능 질의 880개 | 46.4% | 45.5% |
+| 다중 정답 Correct@1 · 같은 880개 | 69.4% | 68.5% |
+
+공통 880개에서 다중 정답은 두 모델에 각각 **203개**의 적중을 더했다. Correct@1의 soft − CLIP 차이는 **−0.91%p**로 단일 정답 기준과 같았다. 다중 정답 차이의 paired 95% 신뢰구간은 **[−2.61, +0.80]%p**, exact McNemar는 **p=0.358**이었다. 이 비교는 FIRE의 기존 후보 판정과 공식 정답으로 두 모델을 함께 평가할 수 있었던 질의에 한정된다. [집계 결과](results/seventh_fire_1ka_20261210/fire_comparison.json)
+
+`$fire`에 FIRE의 `fire_msrvtt_dataset.json`과 FIRE 다운로드 스크립트가 참조하는 CLIP4Clip 배포 파일의 `MSRVTT_JSFUSION_test.csv`를 둔다. [공개 판정 파일](https://github.com/facebookresearch/mm-retrieval-evaluation/blob/main/data/fire_msrvtt_dataset.json) · [참고 분할 배포 원본](https://github.com/ArrowLuo/CLIP4Clip/releases/download/v0.0/msrvtt_data.zip) · [FIRE 논문](https://aclanthology.org/2023.findings-eacl.3/)
+
+```powershell
+$py = '..\xpool\.venv\Scripts\python.exe'
+$fire = '.cache/fire_1ka_20261210'
+& $py export_pilot_scores.py fifth_clip_s24 "$fire/fifth_clip_s24_1ka.npz" --split 1ka
+& $py export_pilot_scores.py sixth_soft_s24 "$fire/sixth_soft_s24_1ka.npz" --split 1ka
+& $py evaluate_fire_1ka.py --fire-reference-split "$fire/MSRVTT_JSFUSION_test.csv" `
+    --fire-labels "$fire/fire_msrvtt_dataset.json" --clip-scores "$fire/fifth_clip_s24_1ka.npz" `
+    --soft-target-scores "$fire/sixth_soft_s24_1ka.npz" --output-dir "$fire/comparison"
+```
+
+두 분할과 순위 파일의 질의 문장·정답 영상 ID를 순서까지 검증하고, `(질의 문장, 예측 영상 ID)`로 FIRE를 조회한다. 공식 정답이 1위면 적중으로 처리한다. FIRE 관련, 비관련, 판정 불일치와 미판정을 구분한다. 공식 R@1은 전체 1,000개에서, paired Correct@1은 두 모델 모두 1위 관련성을 확정할 수 있는 공통 질의에서 계산한다. 모델별 FIRE 판정률과 공통 판정률을 함께 보고한다. 이 평가에서 생긴 외부 라벨은 공식 1K-A의 보조 분석에 사용한다.
+
 ## Fifth pilot
 
 Chuang et al.의 DCL Fig. 3에서 positive 샘플 하나를 쓰는 식을 X-Pool의 양방향 loss에 적용한다. 배치 크기 `B`에서 한 질의당 `N = B - 1`개 비교 후보의 지수 합을 `U`, 대각선 positive의 지수 항을 `P`, 기존 CLIP의 logit scale을 `s`로 두고 아래 식을 적용한다.

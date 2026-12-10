@@ -1,0 +1,110 @@
+{
+  "evaluation_split": "MSR-VTT JSFusion 1K-A",
+  "query_rows": 1000,
+  "exact_ordered_reference_split_match": true,
+  "distinct_query_texts": 995,
+  "fire_gallery_videos_with_judgment": 999,
+  "fire_label_counts": {
+    "relevant": 2855,
+    "irrelevant": 21312,
+    "disagreement": 16
+  },
+  "inputs": {
+    "official_split": {
+      "file": "MSRVTT_JSFUSION_test.csv",
+      "sha256": "ec4553aa3999fc0a106e5a019296bbaaecc358f55ecc05c7f6d0e2d7b04a69ac"
+    },
+    "fire_reference_split": {
+      "file": "MSRVTT_JSFUSION_test.csv",
+      "sha256": "e61144b312c8a2fc2126f96504c981f8c23c05b3ba9655a56e2af50ac8a4b16a"
+    },
+    "fire_labels": {
+      "file": "fire_msrvtt_dataset.json",
+      "sha256": "db0fff4323d14d3107e7377cfa091efebd4f413f1b1864c72528de136a7ce0c2"
+    },
+    "clip_scores": {
+      "file": "fifth_clip_s24_1ka.npz",
+      "sha256": "f0f3c2d020460675b4768f7cd6d92ef45b38652c159cc7a3961058f6fd076e95"
+    },
+    "soft_target_scores": {
+      "file": "sixth_soft_s24_1ka.npz",
+      "sha256": "95d9078a66e07b728f366e43684b800e53c9d6552deb195314ae6fdeedd3235b"
+    }
+  },
+  "clip": {
+    "official_r1_r5_r10_pct": [
+      41.3,
+      67.5,
+      78.6
+    ],
+    "fire_label_counts": {
+      "relevant": 550,
+      "irrelevant": 349,
+      "disagreement": 3,
+      "unjudged": 98
+    },
+    "top1_status_counts": {
+      "official_positive": 413,
+      "additional_positive": 211,
+      "judged_negative": 288,
+      "disagreement": 2,
+      "unjudged": 86
+    },
+    "fire_labeled_top1": 899,
+    "resolved_top1_including_official_gold": 912,
+    "resolved_top1_pct": 91.2,
+    "resolved_official_misses": 499
+  },
+  "soft_target": {
+    "official_r1_r5_r10_pct": [
+      40.4,
+      65.8,
+      77.2
+    ],
+    "fire_label_counts": {
+      "relevant": 545,
+      "irrelevant": 356,
+      "disagreement": 4,
+      "unjudged": 95
+    },
+    "top1_status_counts": {
+      "official_positive": 404,
+      "additional_positive": 214,
+      "judged_negative": 297,
+      "disagreement": 3,
+      "unjudged": 82
+    },
+    "fire_labeled_top1": 901,
+    "resolved_top1_including_official_gold": 915,
+    "resolved_top1_pct": 91.5,
+    "resolved_official_misses": 511
+  },
+  "paired": {
+    "jointly_resolved_queries": 880,
+    "jointly_resolved_pct": 88.0,
+    "both_top1_binary_fire_labeled": 865,
+    "model_order": [
+      "clip",
+      "soft_target"
+    ],
+    "single_r1_on_same_subset_pct": [
+      46.36363636363636,
+      45.45454545454545
+    ],
+    "multi_c1_pct": [
+      69.43181818181819,
+      68.52272727272727
+    ],
+    "multi_c1_delta_pp": -0.9090909090909091,
+    "multi_c1_paired_bootstrap_95ci_pp": [
+      -2.6136363636363633,
+      0.7954545454545454
+    ],
+    "soft_target_only_hits": 25,
+    "clip_only_hits": 33,
+    "exact_mcnemar_p": 0.3581433018061379,
+    "bootstrap_draws": 100000,
+    "bootstrap_seed": 24
+  },
+  "interpretation": "Paired C@1 conditions on queries where both top-1 predictions are resolved by the official gold or a binary FIRE label. The official R@K uses all 1,000 queries. Unjudged FIRE pairs and unresolved disagreements are excluded from paired C@1."
+}
