@@ -2,6 +2,51 @@
 
 RTX 3060 Ti 8GiB에서 X-Pool의 공식 평가 재현, 시간 제한 학습과 재개, GradCache 배치 32 학습을 검증한 실험 저장소입니다.
 
+
+## Ninth · Gradient-level Diagnosis (준비, 미실행)
+
+`eight`에서 Inverted Softmax는 −2.3%p, negative weighting(0.75)은 −0.3%p였다. 후자는 R@1 적중 여부가 7/1,000개만 달라졌다. 이번 브랜치는 새 loss나 9K 학습이 아니라 **teacher가 고른 negative가 실제 학습 신호를 얼마나 차지하는지** 확인한다. [고정 프로토콜](results/ninth_diagnosis/protocol.json) · [Eight 비교](results/eight_20261211/negative_weighting_comparison.json)
+
+- 기존 `fifth_clip_s24/checkpoint-last.pth` (seed 24, 1,000 updates)와 sixth 캡션 은행의 SHA-256을 검증한다. 내부 학습 8K의 기존 1,000배치에서 seed 24로 32개 배치를 비복원 추출한다(1,024쌍). 데이터 노출/순서 해시를 검증한다. 검증 1K 및 공식 1K-A는 사용하지 않는다.
+- 기존 32/4, 12프레임, FP32/TF32, 모델 구조와 증강을 유지하고 train mode의 dropout을 고정 seed로 실행한다. graph-less encode를 chunk 4로 수행하고 전체 배치에서 pooling과 cosine 행렬을 계산한다. **optimizer/backward/checkpoint 저장 없음**. 이 진단은 최종 가중치의 학습 배치 재관측이며 실제 초기~최종 학습 trajectory 재현은 아니다. 선택적으로 eval mode를 별도 출력에 기록한다.
+- 양방향 CLIP의 scaled-logit gradient는 `G=(softmax_row(Z)+softmax_col(Z)-2I)/(2B)`다. Eight의 cross-video 선택 규칙을 그대로 검증하고 선택 pair의 off-diagonal gradient mass 비율(행/열/대칭), 동일 ID 질량, student 최고 cross-video negative와의 중첩을 기록한다.
+- 같은 logits와 같은 mask로 weight 1/0.75/0.5/0.25/0.1/0(완전 제외)를 계산한다. 선택 pair gradient 감소, 나머지 negative 및 positive gradient 변화, 상대 L2 및 cosine을 기록한다. 0은 가설 진단이며 실제 학습 후보가 아니다.
+- Teacher 선택과 student-hard 미선택 후보를 각각 최대 40개씩 중복 제거 후 고정 추출한다. 질의·후보 영상 ID만 표시하는 블라인드 CSV를 만들고 모델 점수와 그룹은 별도 key에 저장한다. 사람이 원본 영상(가능하면 오디오 포함)을 확인한다. 판정 이후 두 그룹의 관련률 및 부분 oracle 제거의 gradient 변화를 계산한다. **선택 overlap은 오류 상관관계가 아니며** 사람 판정 전에는 teacher의 정확도를 결론내리지 않는다.
+
+### 실행 순서 (Windows / PowerShell, 저장소 루트)
+
+기존 데이터/가중치와 출력은 로컬에 유지한다. 기존 `outputs/fifth_clip_s24/checkpoint-last.pth`, `outputs/sixth_caption_bank/fourth-random_clip-vit-base-patch32.pt`가 필요하다. 별도 worktree라면 원본을 복사하거나 로컬 전용 경로 연결을 설정한다. 기존 결과를 덮어쓰지 않는다.
+
+~~~powershell
+$py = '..\xpool\.venv\Scripts\python.exe'
+& $py -m unittest discover -s tests -p test_ninth_diagnosis.py -v
+& $py -m unittest discover -s tests -v
+& $py ninth_diagnosis.py capture
+& $py ninth_diagnosis.py analyze
+& $py ninth_diagnosis.py prepare-review
+~~~
+
+CPU 테스트가 실패하면 중단하고 원인을 확인한다. GPU capture는 학습이 아니라 32배치 forward만 실행한다. GPU/데이터가 없으면 capture 단계에서 중단한다. `outputs/ninth_diagnosis/capture_manifest.json`에서 입력 해시, 모드, batch indices, peak allocated VRAM, optimizer_updates=0을 확인한다. `gradient_summary.json`의 수치와 batch별 분포를 읽는다.
+
+선택적 dropout 비활성 비교는 별도 디렉터리에 실행한다.
+
+~~~powershell
+& $py ninth_diagnosis.py capture --mode eval --out outputs/ninth_eval
+& $py ninth_diagnosis.py analyze --out outputs/ninth_eval
+~~~
+
+`outputs/ninth_diagnosis/blind_review.csv`의 item_id/query/candidate_video_id를 유지하고 judgement에 relevant / irrelevant / uncertain을 기록한다. 후보 ID로 `data/MSRVTT/vids/<id>.mp4` 또는 기존 sibling xpool 영상 경로의 원본을 재생한다. 판정 완료 전에는 `review_key.json` 및 capture/gradient 결과를 판정자에게 보여주지 않는다.
+
+~~~powershell
+& $py ninth_diagnosis.py score-review
+~~~
+
+`review_summary.json`은 판정 가능한 표본의 그룹별 관련률과 불확실 수, 확인된 관련 쌍만 제외했을 때의 logit-gradient 변화량을 낸다. 이 부분 oracle은 해당 표본의 개입 효과를 기술할 뿐 전체 False Negative precision이나 실제 retrieval 개선을 입증하지 않는다.
+
+### 판단 및 중단
+
+선택 gradient mass가 작으면 가중치를 강화하기 전에 대상 선정이 적절한지 판단한다. 질량이 크지만 0.75의 상대 L2가 작으면 보정 강도의 효과를 검토한다. 질량과 개입량이 충분하지만 사람이 선택 후보를 자주 비관련으로 판단하면 teacher 오류 가능성을 검토한다. 이는 가설 해석이며 자동 채택/새 학습으로 이어지지 않는다. 결과를 얻은 뒤 검토하고 별도 프로토콜을 승인받기 전에는 Sigmoid/PU loss와 새 GPU 학습을 실행하지 않는다. **본 브랜치의 테스트 및 실제 측정은 아직 미실행이다.**
+
 ## Eight 파일럿 · Hubness 보정과 negative weighting
 
 두 검증은 `fifth_clip_s24`의 내부 1K 점수(R@1 43.7%)를 기준으로 비교한다. Inverted softmax는 내부 질의를 500개씩 나눠 반대쪽 폴드로 영상별 보정량을 계산했다. 고정 β=20에서 R@1은 41.4%(−2.3%p, paired 95% CI [−4.4, −0.2]%p)였고 두 폴드 모두 하락했다. 보정 기준 계산에 같은 내부 분할의 질의를 썼으므로 이 수치는 탐색 결과다. 독립 학습 캡션으로 확인하는 조건을 충족하지 못했다. [원 논문 §2.4](https://openreview.net/pdf?id=r1Aab85gg#page=4) · [결과](results/eight_20261211/hubness_probe.json)
