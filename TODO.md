@@ -2,6 +2,21 @@
 
 **12월 18일 제출 목표.** RTX 3060 Ti 8GiB에서 X-Pool의 MSR-VTT 1K-A text-to-video R@1을 높이고, 질의 하나에 여러 영상이 맞을 때 점수 분포와 평가가 어떻게 달라지는지 분석한다. 주 비교는 같은 seed의 **5 epoch 마지막 체크포인트**끼리 한다. 현재 기준은 seed 24에서 45.4%, seed 25에서 46.1%다. 논문의 **46.9% 초과 여부**는 체크포인트 선택 절차의 차이와 함께 보고한다. 12/07 피드백 이후 주 목표는 **X-Pool의 one-to-many 한계를 다루는 자체 개선을 통제된 조건에서 검증하는 것**이고, 공식 1K-A 개선은 남은 GPU 예산 안에서 가능할 때 보고한다. [Progress Report §3–4](ComputerVision_ProgressReport.pdf) · [X-Pool 논문](https://arxiv.org/abs/2203.15086)
 
+
+## Ninth · 학습 신호 진단 (신규, 학습 없음)
+
+- [x] eight 기준 브랜치 분기, 독립 진단 스크립트와 사전 프로토콜 작성.
+- [x] CPU 단위 테스트 코드 작성(수식/자동미분 일치, 선택 규칙, 0·1 가중치, 수치 안정성). 실행은 미완료.
+- [ ] 로컬 Windows/PyTorch 1.8.1 환경에서 ninth 전용 CPU 테스트 및 전체 회귀 테스트 실행; 명령, exit code와 결과 저장.
+- [ ] 기존 fifth 체크포인트/캡션 은행 SHA-256 및 기존 학습 순서 검증. 32개 고정 배치 capture; optimizer update 0, finite scores, peak memory 기록.
+- [ ] CPU analyze: 선택 negative 질량, 양방향 질량, student-hard overlap, weight별 상대 L2/cosine 및 나머지 gradient 변화를 표로 정리. 원본 로그 보존.
+- [ ] 블라인드 표본을 만들어 원본 영상으로 관련/비관련/판정 불가 기록. 두 그룹의 판정 coverage 및 관련률, 부분 oracle gradient 변화 비교. 시간이 부족하면 미완료로 명시.
+- [ ] 결과를 results/ninth_diagnosis/의 별도 실제 측정 JSON 및 README에 반영. 고정 체크포인트 진단과 학습 trajectory/파라미터 gradient/최종 R@1을 구분한다.
+- [ ] 위 결과를 보고 다음 실험 필요성을 결정. 새로운 loss, weight 선택 또는 본 학습은 이번 브랜치에서 자동으로 시작하지 않는다.
+
+[실행 지침](README.md#ninth--gradient-level-diagnosis-준비-미실행) · [사전 프로토콜](results/ninth_diagnosis/protocol.json)
+
+
 ## Eight · 내부 단기 검증 (12/11)
 
 - [x] 고정 β=20 Inverted Softmax를 내부 1K에서 2-fold로 비교했다. R@1은 43.7% → 41.4%(−2.3%p)로 하락했다. 두 폴드가 모두 개선되어야 하는 기준을 통과하지 못했다. [결과](results/eight_20261211/hubness_probe.json)
