@@ -12,6 +12,8 @@ import subprocess
 import sys
 import time
 
+from config.base_config import CAPTION_TEACHER_LOSSES
+
 
 ROOT = Path(__file__).resolve().parent
 
@@ -46,16 +48,16 @@ def training_command(name, batch_size, seconds, steps, resume=None, *,
         command.append(f'--clip_model_path={clip_model_path}')
     if check_recompute:
         command.append('--grad_cache_check_recompute')
-    if loss == 'soft_target':
+    if loss in CAPTION_TEACHER_LOSSES:
         if soft_target_features is None:
-            raise ValueError('--loss soft_target requires a caption bank')
+            raise ValueError(f'--loss {loss} requires a caption bank')
         command.append(f'--soft_target_features={soft_target_features}')
         if soft_target_alpha is not None:
             command.append(f'--soft_target_alpha={soft_target_alpha}')
         if soft_target_temperature is not None:
             command.append(f'--soft_target_temperature={soft_target_temperature}')
     elif soft_target_features is not None:
-        raise ValueError('A caption bank is only used with --loss soft_target')
+        raise ValueError('A caption bank is only used with a caption-teacher loss')
     return command
 
 

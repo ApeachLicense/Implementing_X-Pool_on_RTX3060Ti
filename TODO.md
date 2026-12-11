@@ -2,6 +2,12 @@
 
 **12월 18일 제출 목표.** RTX 3060 Ti 8GiB에서 X-Pool의 MSR-VTT 1K-A text-to-video R@1을 높이고, 질의 하나에 여러 영상이 맞을 때 점수 분포와 평가가 어떻게 달라지는지 분석한다. 주 비교는 같은 seed의 **5 epoch 마지막 체크포인트**끼리 한다. 현재 기준은 seed 24에서 45.4%, seed 25에서 46.1%다. 논문의 **46.9% 초과 여부**는 체크포인트 선택 절차의 차이와 함께 보고한다. 12/07 피드백 이후 주 목표는 **X-Pool의 one-to-many 한계를 다루는 자체 개선을 통제된 조건에서 검증하는 것**이고, 공식 1K-A 개선은 남은 GPU 예산 안에서 가능할 때 보고한다. [Progress Report §3–4](ComputerVision_ProgressReport.pdf) · [X-Pool 논문](https://arxiv.org/abs/2203.15086)
 
+## Eight · 내부 단기 검증 (12/11)
+
+- [x] 고정 β=20 Inverted Softmax를 내부 1K에서 2-fold로 비교했다. R@1은 43.7% → 41.4%(−2.3%p)로 하락했다. 두 폴드가 모두 개선되어야 하는 기준을 통과하지 못했다. [결과](results/eight_20261211/hubness_probe.json)
+- [x] Negative weighting의 CPU 검증과 실제 GPU 10-update smoke를 완료했다. 질의 320개 중 84개에서 negative 하나의 가중치를 줄였다. 장치 최대 VRAM은 6,927 MiB였다. 대조군과 학습 노출 및 셔플 해시가 일치했다. [결과](results/eight_20261211/negative_weighting_preflight.json)
+- [x] Seed 24에서 1,000 updates(32,000쌍)를 완료했다. 대조군과 1,000개 LR 기록이 일치했다. 내부 R@1/5/10은 43.4/69.1/79.5%였고 R@1 차이는 −0.3%p(paired 95% CI [−0.8, +0.2]%p)였다. 사전 기준인 +1.0%p 및 95% CI 하한 > 0을 충족하지 못해 후속 seed는 진행하지 않는다. [사전 규칙](results/eight_20261211/protocol.json) · [결과](results/eight_20261211/negative_weighting_comparison.json)
+
 ## 남은 계획 — GPU 예산 기준 (12/08)
 
 GPU 예산이 작아서 실험 수를 줄이고 판정 순서를 미리 고정한다. 같은 RTX 3060 Ti에서 내부 파일럿 1,000 updates는 `fifth_clip_s24` 45분 57초, `sixth_soft_s24` 48분 25초였다. GradCache-32의 9K 5 epoch는 두 seed 합계 43시간 16분이었다.

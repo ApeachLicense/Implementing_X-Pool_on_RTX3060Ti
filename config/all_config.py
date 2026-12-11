@@ -1,7 +1,7 @@
 import os
 import argparse
 import math
-from config.base_config import (Config, DEFAULT_DCL_TAU_PLUS, DEFAULT_SOFT_TARGET_ALPHA,
+from config.base_config import (CAPTION_TEACHER_LOSSES, Config, DEFAULT_DCL_TAU_PLUS, DEFAULT_SOFT_TARGET_ALPHA,
                                 DEFAULT_SOFT_TARGET_TEMPERATURE)
 from modules.basic_utils import mkdirp, deletedir
 
@@ -41,7 +41,7 @@ class AllConfig(Config):
         parser.add_argument('--embed_dim', type=int, default=512, help="Dimensionality of the model embedding")
 
         # training parameters
-        parser.add_argument('--loss', choices=('clip', 'supcon', 'dcl', 'soft_target'), default='clip')
+        parser.add_argument('--loss', choices=('clip', 'supcon', 'dcl', *CAPTION_TEACHER_LOSSES), default='clip')
         parser.add_argument('--dcl_tau_plus', type=float, default=DEFAULT_DCL_TAU_PLUS,
                             help='Assumed false-negative prior for debiased contrastive loss')
         parser.add_argument('--soft_target_alpha', type=float, default=DEFAULT_SOFT_TARGET_ALPHA,
@@ -49,7 +49,7 @@ class AllConfig(Config):
         parser.add_argument('--soft_target_temperature', type=float, default=DEFAULT_SOFT_TARGET_TEMPERATURE,
                             help='Softmax temperature of the frozen caption teacher')
         parser.add_argument('--soft_target_features',
-                            help='Caption bank built by sixth_pilot.py features (required by --loss soft_target)')
+                            help='Frozen caption bank for --loss soft_target or negative_weighting')
         parser.add_argument('--clip_lr', type=float, default=1e-6, help='Learning rate used for CLIP params')
         parser.add_argument('--noclip_lr', type=float, default=1e-5, help='Learning rate used for new params')
         parser.add_argument('--batch_size', type=int, default=32)
@@ -88,15 +88,15 @@ class AllConfig(Config):
             parser.error('--soft_target_temperature must be finite and positive')
         args.soft_target_features_sha256 = None
         if args.soft_target_features:
-            if args.loss != 'soft_target':
-                parser.error('--soft_target_features requires --loss soft_target')
+            if args.loss not in CAPTION_TEACHER_LOSSES:
+                parser.error('--soft_target_features requires a caption-teacher loss')
             args.soft_target_features = os.path.abspath(os.path.expanduser(args.soft_target_features))
             if not os.path.isfile(args.soft_target_features):
                 parser.error(f'Caption bank not found: {args.soft_target_features}')
             from modules.soft_target import file_sha256
             args.soft_target_features_sha256 = file_sha256(args.soft_target_features)
-        elif args.loss == 'soft_target' and args.soft_target_alpha > 0:
-            parser.error('--loss soft_target requires --soft_target_features')
+        elif args.loss == 'negative_weighting' or (args.loss == 'soft_target' and args.soft_target_alpha > 0):
+            parser.error(f'--loss {args.loss} requires --soft_target_features')
         if not 0 <= args.grad_cache_chunk_size <= args.batch_size:
             parser.error('--grad_cache_chunk_size must be 0 (off) or in [1, batch_size]')
         if not 0 <= args.accumulation_chunk_size <= args.batch_size:

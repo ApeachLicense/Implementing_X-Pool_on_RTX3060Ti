@@ -1,0 +1,68 @@
+{
+  "queries": 1000,
+  "R1": {
+    "control": 43.7,
+    "candidate": 41.4,
+    "difference_pp": -2.300000000000002,
+    "gained": 45,
+    "lost": 68,
+    "paired_bootstrap_95ci_pp": [
+      -4.3999999999999995,
+      -0.2
+    ],
+    "exact_mcnemar_p": 0.038018645582796384
+  },
+  "R5": {
+    "control": 69.0,
+    "candidate": 68.0,
+    "difference_pp": -0.9999999999999898,
+    "gained": 31,
+    "lost": 41
+  },
+  "R10": {
+    "control": 79.5,
+    "candidate": 77.5,
+    "difference_pp": -2.0000000000000018,
+    "gained": 22,
+    "lost": 42
+  },
+  "bootstrap": {
+    "draws": 100000,
+    "seed": 24,
+    "method": "percentile, numpy default_rng"
+  },
+  "model": "fifth_clip_s24",
+  "protocol": {
+    "temperature_inverse": 20.0,
+    "folds": 2,
+    "seed": 24,
+    "rule": "subtract logsumexp(beta * score) / beta per gallery video from the opposite query fold",
+    "advance_if": "the paired R@1 95% interval is above zero and both folds improve; then use an independent training-caption reference bank"
+  },
+  "reference_source": "opposite internal-validation query fold, transductive diagnostic",
+  "fold_R1": [
+    {
+      "queries": 500,
+      "control": 45.4,
+      "candidate": 41.4
+    },
+    {
+      "queries": 500,
+      "control": 42.0,
+      "candidate": 41.4
+    }
+  ],
+  "top1_concentration": {
+    "control": {
+      "distinct_videos": 614,
+      "max_queries_for_one_video": 11,
+      "queries_on_top_10_videos": 67
+    },
+    "candidate": {
+      "distinct_videos": 602,
+      "max_queries_for_one_video": 11,
+      "queries_on_top_10_videos": 63
+    }
+  },
+  "advance_to_independent_reference_bank": false
+}

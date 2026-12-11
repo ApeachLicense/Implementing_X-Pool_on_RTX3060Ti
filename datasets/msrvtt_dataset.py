@@ -12,7 +12,7 @@ from torchvision import transforms
 from collections import defaultdict
 from modules.basic_utils import load_json
 from torch.utils.data import Dataset
-from config.base_config import Config
+from config.base_config import CAPTION_TEACHER_LOSSES, Config
 from datasets.video_capture import VideoCapture
 from datasets import fourth_pilot
 from modules.soft_target import CaptionBank
@@ -75,9 +75,9 @@ class MSRVTTDataset(Dataset):
         return item
 
     def _load_caption_bank(self, config):
-        """Frozen caption features for --loss soft_target; None for every other loss."""
+        """Load the frozen caption features only for caption-teacher losses."""
         path = getattr(config, 'soft_target_features', None)
-        if getattr(config, 'loss', 'clip') != 'soft_target' or not path:
+        if getattr(config, 'loss', 'clip') not in CAPTION_TEACHER_LOSSES or not path:
             return None
         bank = CaptionBank.load(path)
         bank.check_split(self.vid2caption, self.train_vids)

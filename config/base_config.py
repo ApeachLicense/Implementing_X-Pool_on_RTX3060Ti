@@ -6,6 +6,7 @@ DEFAULT_DCL_TAU_PLUS = 0.01
 # Sixth pilot: fixed before training (see results/sixth_soft_target_20261208/protocol.json).
 DEFAULT_SOFT_TARGET_ALPHA = 0.4
 DEFAULT_SOFT_TARGET_TEMPERATURE = 0.01
+CAPTION_TEACHER_LOSSES = ('soft_target', 'negative_weighting')
 
 
 class Config(ABC):

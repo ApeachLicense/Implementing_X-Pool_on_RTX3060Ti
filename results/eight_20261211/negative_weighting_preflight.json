@@ -1,0 +1,23 @@
+{
+  "smoke": {
+    "steps": 10,
+    "pairs": 320,
+    "downweighted_pairs": 84,
+    "active_steps": 10,
+    "feature_replay_check": true,
+    "peak_device_mib": 6927.0,
+    "peak_pytorch_allocated_mib": 4326.816,
+    "checkpoint": "checkpoint-last.pth",
+    "wall_time_seconds": 76.328
+  },
+  "order": {
+    "loss": "negative_weighting",
+    "steps": 1000,
+    "pairs": 32000,
+    "extra_positive_rows": 98,
+    "duplicate_batches": 47,
+    "exposure_sha256": "fe3085bc9b0b4fcba6865f3efc4148f30b01278a830508399bce1813f7c61596",
+    "order_sha256": "1393b484c5512397a025928c16b91ef7b1d1fffb94f4f9a93b3d82b016522c3b"
+  },
+  "cpu_tests_passed": 2
+}

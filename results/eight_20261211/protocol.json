@@ -1,0 +1,27 @@
+{
+  "baseline_revision": "4184e7f",
+  "control": "fifth_clip_s24",
+  "train_and_evaluate_on": "fourth-random internal 8K train / 1K validation",
+  "target_metric": "text-to-video R@1 in percentage points",
+  "hubness": {
+    "temperature_inverse": 20.0,
+    "folds": 2,
+    "seed": 24,
+    "rule": "subtract logsumexp(beta * score) / beta per gallery video from the opposite query fold",
+    "advance_if": "the paired R@1 95% interval is above zero and both folds improve; then use an independent training-caption reference bank"
+  },
+  "negative_weighting": {
+    "rule": "downweight the strongest cross-video teacher candidate per text by multiplying its denominator weight by 0.75 in both directions when its affinity reaches the paired video's affinity; keep one-hot targets",
+    "seed": 24,
+    "frames": 12,
+    "effective_batch": 32,
+    "grad_cache_chunk": 4,
+    "smoke_updates": 10,
+    "pilot_updates": 1000,
+    "expected_pairs": 32000,
+    "order_sha256": "1393b484c5512397a025928c16b91ef7b1d1fffb94f4f9a93b3d82b016522c3b",
+    "exposure_sha256": "fe3085bc9b0b4fcba6865f3efc4148f30b01278a830508399bce1813f7c61596",
+    "caption_bank_sha256": "fe452818e275ccf51ff11a5219f4b7e62f9b0d2f3d4b360668df4ca11d2b2b25",
+    "advance_if": "R@1 is at least 1 point above the paired control and its query-bootstrap 95% interval excludes zero; confirmation would require another seed"
+  }
+}

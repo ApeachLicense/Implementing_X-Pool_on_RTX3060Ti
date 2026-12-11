@@ -1,3 +1,5 @@
+import json
+
 from config.base_config import Config
 import numpy as np
 import torch
@@ -5,7 +7,7 @@ from collections import defaultdict, deque
 from trainer.base_trainer import BaseTrainer
 from modules.metrics import sim_matrix_training, sim_matrix_inference, generate_embeds_per_video_id
 from modules.grad_cache import accumulation_backward, grad_cache_backward
-from modules.loss import paired_loss
+from modules.loss import ConfidenceNegativeCLIPLoss, paired_loss
 from tqdm import tqdm
 
 
@@ -67,6 +69,9 @@ class Trainer(BaseTrainer):
                         'GradCache feature recomputation was not deterministic: '
                         f'max difference={recompute_diff:.6g}'
                     )
+                if self.grad_cache_check_recompute and isinstance(self.loss, ConfidenceNegativeCLIPLoss):
+                    audit = self.loss.audit_gradient(cache_result['sims'], self.model.clip.logit_scale, data)
+                    print('negative_weight_audit ' + json.dumps(dict(audit, step=self.global_step + 1)), flush=True)
             elif self.accumulation_chunk_size:
                 loss = accumulation_backward(
                     self.model, self.loss, data, self.accumulation_chunk_size,

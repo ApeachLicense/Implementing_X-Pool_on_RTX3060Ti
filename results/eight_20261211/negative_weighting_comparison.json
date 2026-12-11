@@ -1,0 +1,45 @@
+{
+  "queries": 1000,
+  "R1": {
+    "control": 43.7,
+    "candidate": 43.4,
+    "difference_pp": -0.30000000000000027,
+    "gained": 2,
+    "lost": 5,
+    "paired_bootstrap_95ci_pp": [
+      -0.8,
+      0.2
+    ],
+    "exact_mcnemar_p": 0.453125
+  },
+  "R5": {
+    "control": 69.0,
+    "candidate": 69.1,
+    "difference_pp": 0.10000000000000009,
+    "gained": 2,
+    "lost": 1
+  },
+  "R10": {
+    "control": 79.5,
+    "candidate": 79.5,
+    "difference_pp": 0.0,
+    "gained": 2,
+    "lost": 2
+  },
+  "bootstrap": {
+    "draws": 100000,
+    "seed": 24,
+    "method": "percentile, numpy default_rng"
+  },
+  "control": "fifth_clip_s24",
+  "candidate": "eight_negative_s24",
+  "matched_conditions": {
+    "settings_match": true,
+    "learning_rate_rows_match": 1000,
+    "processed_pairs": 32000,
+    "peak_pytorch_allocated_mib": 4435.381
+  },
+  "gpu_peak_used_mib": 6952.0,
+  "training_wall_time_seconds": 3080.234,
+  "advance_to_second_seed": false
+}

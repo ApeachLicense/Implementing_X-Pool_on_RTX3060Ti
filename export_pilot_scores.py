@@ -15,7 +15,7 @@ from run_training_session import default_asset
 
 
 PILOTS = {'fifth_clip_s24': 1000, 'fifth_dcl_s24': 1000, 'batch_pilot_b48_s24': 667,
-          'batch_pilot_b64_s24': 500, 'sixth_soft_s24': 1000}
+          'batch_pilot_b64_s24': 500, 'sixth_soft_s24': 1000, 'eight_negative_s24': 1000}
 FINAL_SEEDS = {'gradcache32_full_s24': 24, 'gradcache32_full_s25': 25}
 
 

@@ -4,7 +4,7 @@ import torch
 import torch.nn.functional as F
 from config.base_config import (Config, DEFAULT_DCL_TAU_PLUS, DEFAULT_SOFT_TARGET_ALPHA,
                                 DEFAULT_SOFT_TARGET_TEMPERATURE)
-from modules.soft_target import batch_relevance, soft_targets
+from modules.soft_target import batch_relevance, encode_video_ids, soft_targets
 
 class CLIPLoss(nn.Module):
     def __init__(self):
@@ -152,6 +152,52 @@ class SoftTargetCLIPLoss(CLIPLoss):
         return (t2v + v2t) / 2.0
 
 
+class ConfidenceNegativeCLIPLoss(CLIPLoss):
+    """Keep one-hot targets and attenuate one teacher-selected cross-video negative per row."""
+
+    def __init__(self, strength=0.25):
+        super().__init__()
+        if not 0 <= strength < 1:
+            raise ValueError('Negative attenuation must be in [0, 1)')
+        self.strength = strength
+
+    def weights(self, sims, data):
+        with torch.no_grad():
+            relevance = batch_relevance(data, device=sims.device, dtype=sims.dtype)
+            ids = torch.tensor(encode_video_ids(data.get('video_id'), len(sims)), device=sims.device)
+            best_value, best_index = relevance.masked_fill(ids[:, None] == ids[None, :], -math.inf).max(dim=1)
+            eligible = best_value >= relevance.diag()
+            weights = torch.ones_like(sims)
+            weights[eligible, best_index[eligible]] = 1 - self.strength
+            return weights
+
+    def forward(self, sims, logit_scale, data=None):
+        if sims.ndim != 2 or sims.shape[0] != sims.shape[1] or sims.shape[0] == 0:
+            raise ValueError('Negative weighting requires a nonempty square paired similarity matrix')
+        if self.strength == 0:
+            return super().forward(sims, logit_scale)
+        logits = sims * logit_scale.exp() + self.weights(sims, data).log()
+        return -(F.log_softmax(logits, dim=1).diag().mean() + F.log_softmax(logits, dim=0).diag().mean()) / 2
+
+    @torch.no_grad()
+    def audit_gradient(self, sims, logit_scale, data):
+        weights = self.weights(sims, data)
+        selected = weights < 1
+        count = int(selected.sum())
+        if not count:
+            return {'selected_pairs': 0}
+        logits = sims * logit_scale.exp()
+        weighted = logits + weights.log()
+        before = (logits.softmax(0) + logits.softmax(1))[selected]
+        after = (weighted.softmax(0) + weighted.softmax(1))[selected]
+        gradient_scale = float(logit_scale.exp()) / (2 * len(sims))
+        pairs = selected.nonzero().tolist()
+        return {'selected_pairs': count,
+                'max_selected_gradient_increase': gradient_scale * float((after - before).max()),
+                'mean_gradient_reduction': gradient_scale * float((before - after).mean()),
+                'video_pairs': [(data['video_id'][i], data['video_id'][j]) for i, j in pairs]}
+
+
 def paired_loss(loss_fn, sims, logit_scale, data):
     """Pass metadata only to losses that need it; preserve two-argument losses."""
     if isinstance(loss_fn, SupConCLIPLoss):
@@ -160,6 +206,8 @@ def paired_loss(loss_fn, sims, logit_scale, data):
         if loss_fn.alpha == 0:
             return loss_fn(sims, logit_scale)
         return loss_fn(sims, logit_scale, batch_relevance(data, device=sims.device, dtype=sims.dtype))
+    if isinstance(loss_fn, ConfidenceNegativeCLIPLoss):
+        return loss_fn(sims, logit_scale, data)
     return loss_fn(sims, logit_scale)
 
 
@@ -176,5 +224,7 @@ class LossFactory:
             return SoftTargetCLIPLoss(
                 getattr(config, 'soft_target_alpha', DEFAULT_SOFT_TARGET_ALPHA),
                 getattr(config, 'soft_target_temperature', DEFAULT_SOFT_TARGET_TEMPERATURE))
+        elif config.loss == 'negative_weighting':
+            return ConfidenceNegativeCLIPLoss()
         else:
             raise ValueError(f'Unknown loss: {config.loss}')

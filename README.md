@@ -2,6 +2,26 @@
 
 RTX 3060 Ti 8GiB에서 X-Pool의 공식 평가 재현, 시간 제한 학습과 재개, GradCache 배치 32 학습을 검증한 실험 저장소입니다.
 
+## Eight 파일럿 · Hubness 보정과 negative weighting
+
+두 검증은 `fifth_clip_s24`의 내부 1K 점수(R@1 43.7%)를 기준으로 비교한다. Inverted softmax는 내부 질의를 500개씩 나눠 반대쪽 폴드로 영상별 보정량을 계산했다. 고정 β=20에서 R@1은 41.4%(−2.3%p, paired 95% CI [−4.4, −0.2]%p)였고 두 폴드 모두 하락했다. 보정 기준 계산에 같은 내부 분할의 질의를 썼으므로 이 수치는 탐색 결과다. 독립 학습 캡션으로 확인하는 조건을 충족하지 못했다. [원 논문 §2.4](https://openreview.net/pdf?id=r1Aab85gg#page=4) · [결과](results/eight_20261211/hubness_probe.json)
+
+Negative weighting은 frozen CLIP 캡션 teacher가 짝지어진 영상만큼 적합하다고 점수 매긴 다른 영상 중 행마다 최대 한 개의 분모 가중치를 0.75로 줄인다. 양방향 분모에 같은 가중치를 쓰고 one-hot target을 유지한다. 내부 seed 24의 32,000쌍, batch 32, GradCache chunk 4, 12프레임, FP32 및 TF32 설정을 대조군과 맞춘다. 전용 CPU gradient 동등성 검사, 전체 CPU 테스트 49개, GPU 10-update smoke를 통과했다. [사전 규칙](results/eight_20261211/protocol.json) · [사전 검증](results/eight_20261211/negative_weighting_preflight.json)
+
+```powershell
+$py = '..\xpool\.venv\Scripts\python.exe'
+& $py eight_hubness.py
+& $py eight_pilot.py audit
+& $py eight_pilot.py smoke --arm negative
+& $py eight_pilot.py train --arm negative --hours 1.1
+& $py export_pilot_scores.py eight_negative_s24 outputs/eight_negative_s24_scores.npz
+& $py compare_pilot_scores.py outputs/batch_window_20261203_0100/fifth_clip_s24_scores.npz outputs/eight_negative_s24_scores.npz
+```
+
+동일한 `train` 명령으로 그 파일럿의 `checkpoint-last.pth`부터 재개할 수 있다. 기존 frozen caption bank인 `outputs/sixth_caption_bank/fourth-random_clip-vit-base-patch32.pt`를 사용한다.
+
+Seed 24는 1,000 updates를 51분 20초에 완주했다. 장치 최대 VRAM은 6,952 MiB였다. 동일한 1K에서 R@1/5/10은 대조군 43.7/69.0/79.5%, 가중치 적용 43.4/69.1/79.5%였다. R@1 차이의 paired 95% CI는 [−0.8, +0.2]%p였고 후속 seed 진입 기준에 미달했다. [최종 비교](results/eight_20261211/negative_weighting_comparison.json)
+
 ## GradCache-64 배치 비교
 
 배치 32·48·64를 내부 검증에서 같은 순서의 32,000쌍으로 비교했다. R@1은 각각 43.7%, 43.9%, 43.5%였다. 배치 64의 32 대비 차이(−0.2%p, paired 95% CI [−1.3, +0.9]%p)는 사전 탈락 기준에 해당하지 않았고, 8GiB에서 완주해 9K 후보로 선택했다. [파일럿과 선택 규칙](TODO.md#2-공식-벤치마크-개선--gradcache--clip-배치-비교)
