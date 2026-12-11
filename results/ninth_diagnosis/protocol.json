@@ -1,0 +1,56 @@
+{
+  "status": "planned; no measured ninth results",
+  "base_revision": "bbbcc051476e2ec90d6026355ce0edc19800a612",
+  "control": "fifth_clip_s24",
+  "checkpoint": "outputs/fifth_clip_s24/checkpoint-last.pth",
+  "checkpoint_sha256": "69dd69f59a10fd95f0814061c07784728649e6d0b38405d1c5564ed74a9075b3",
+  "caption_bank_sha256": "fe452818e275ccf51ff11a5219f4b7e62f9b0d2f3d4b360668df4ca11d2b2b25",
+  "order_sha256": "1393b484c5512397a025928c16b91ef7b1d1fffb94f4f9a93b3d82b016522c3b",
+  "exposure_sha256": "fe3085bc9b0b4fcba6865f3efc4148f30b01278a830508399bce1813f7c61596",
+  "split": "fourth-random training only, no internal validation or 1K-A",
+  "seed": 24,
+  "batch": 32,
+  "chunk": 4,
+  "frames": 12,
+  "sampled_batches": 32,
+  "sample_rule": "numpy default_rng(24).choice(1000,32,replace=False), sorted",
+  "primary_mode": "train (fixed end-of-pilot weights; seeded dropout; no updates)",
+  "secondary_mode": "eval optional, same batch indices, separate output directory",
+  "weights": [
+    1,
+    0.75,
+    0.5,
+    0.25,
+    0.1,
+    0
+  ],
+  "teacher": "exact eight cross-video maximum with relevance >= diagonal",
+  "primary_diagnostics": [
+    "selected fraction of off-diagonal scaled-logit gradient mass, t2v/v2t separately",
+    "relative L2 and cosine of symmetric scaled-logit gradient under fixed mask and weights",
+    "teacher/student top negative overlap (not error correlation until labelled)"
+  ],
+  "review": {
+    "seed": 24,
+    "items_per_group": 40,
+    "groups": [
+      "teacher_selected",
+      "student_hard_unselected"
+    ],
+    "labels": [
+      "relevant",
+      "irrelevant",
+      "uncertain"
+    ],
+    "unit": "unique query string and candidate video ID",
+    "oracle": "remove only labelled relevant pairs at sampled occurrence; no updates"
+  },
+  "decision": "diagnostic only; no automatic hyperparameter selection, no new training; judge jointly mass, sensitivity, review precision; new experiment requires separate protocol and user authorization",
+  "limitations": [
+    "fixed final checkpoint not original training trajectory",
+    "selected logit gradients not encoder parameter gradients",
+    "training sample descriptive, not validation performance",
+    "review sample not representative of full negative population",
+    "review uncertain not treated as irrelevant"
+  ]
+}
