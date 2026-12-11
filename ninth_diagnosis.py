@@ -99,11 +99,13 @@ def capture(out, mode):
     from sixth_pilot import BANK
 
     spec = json.loads(PROTOCOL.read_text(encoding='utf-8'))
-    checkpoint_path = ROOT / 'outputs/fifth_clip_s24/checkpoint-epoch1.pth'
+    checkpoint_path = ROOT / 'outputs/fifth_clip_s24/checkpoint-last.pth'
     if not torch.cuda.is_available():
         raise RuntimeError('CUDA is required for real-batch capture')
     if file_sha256(BANK) != spec['caption_bank_sha256']:
         raise ValueError('Caption bank hash differs from eight protocol')
+    if file_sha256(checkpoint_path) != spec['checkpoint_sha256']:
+        raise ValueError('Baseline checkpoint hash differs from published fifth record')
     checkpoint = torch.load(checkpoint_path, map_location='cpu')
     settings = checkpoint['training_settings']
     expected = (1, 1000, False, plan.RANDOM, 24, 'clip', 32)
@@ -256,7 +258,7 @@ def prepare_review(out):
         for index in rng.choice(len(keys), size=min(40,len(keys)), replace=False):
             key = keys[int(index)]
             chosen.append((key,group[key]))
-    rng.shuffle(chosen)
+    chosen = [chosen[int(i)] for i in rng.permutation(len(chosen))]
     key_rows = {}
     with (out / 'blind_review.csv').open('x', encoding='utf-8-sig', newline='') as f:
         writer=csv.writer(f)
