@@ -1,0 +1,52 @@
+{
+  "smoke": {
+    "steps": 10,
+    "pairs": 320,
+    "downweighted_pairs": 11,
+    "active_steps": 7,
+    "feature_replay_check": true,
+    "peak_device_mib": 7002.0,
+    "peak_pytorch_allocated_mib": 4326.816,
+    "checkpoint": "checkpoint-last.pth",
+    "wall_time_seconds": 71.187
+  },
+  "audit": {
+    "loss": "agreement",
+    "steps": 1000,
+    "pairs": 32000,
+    "extra_positive_rows": 98,
+    "duplicate_batches": 47,
+    "exposure_sha256": "fe3085bc9b0b4fcba6865f3efc4148f30b01278a830508399bce1813f7c61596",
+    "order_sha256": "1393b484c5512397a025928c16b91ef7b1d1fffb94f4f9a93b3d82b016522c3b"
+  },
+  "train_diagnostic": {
+    "capture_sha256": "d76e2fd9810658d866006f0eebe2ad3b7610e85fa31c4d6b2a8c99a15b586be6",
+    "training_batches": 32,
+    "teacher_count": 260,
+    "agreement_count": 62,
+    "teacher_fraction": 0.1267403500684901,
+    "agreement_fraction": 0.10257652307020639,
+    "fraction_of_teacher_mass": 0.8093438515419464,
+    "mean_relative_logit_gradient_l2": 0.02444695574762321,
+    "optimizer_updates": 0
+  },
+  "source_sha256": {
+    "modules/loss.py": "5b88db5881a01152d49900a78fbb72d3a28e7dd94eb544518fd13f6c8b577f43",
+    "ten_pilot.py": "6d96d1606722e9c3ddce4f767335e1426e51595a1783c19c4f92fb9cdea7705b",
+    "modules/grad_cache.py": "22a51f16516774f9085d619b7e5b211852c0e1172bd0ca3c71dd1f82467d968e",
+    "trainer/trainer.py": "b2cff1f9bea78ca0ca6392641ebe2e51270d9bed1d42457f0525f7cdbc13d3d3",
+    "config/all_config.py": "6792d001b242d476d88c1c105226511e17f8fff30b7e314a1c595ae2b344eb1f",
+    "config/base_config.py": "c005873241086816bbf5395800039c341f1f6a1bd062ef4b77b676dc30219e34",
+    "run_training_session.py": "e7a32405fafab44c841c43b0fc8e9d8b9951aba7d96a19cfb607b05364cf9657",
+    "ten_diagnostic.py": "e320e0ef238045c195108f5b21f709af5da46dcab87f1bccaf00e81d4dc4e19c",
+    "run_ten.py": "a63a8e0cf456410f767d211ca29fde5c0fb6e0de422b9868ee618e5ce3c10ce1",
+    "eight_validate.py": "b1f31208f0baff6122dfab58e29b317afae98d022c97c8a66491797b56957429",
+    "export_pilot_scores.py": "41bfc97b0b45654785cb7eb9c715a9ee8fdb5da6ffcf735b99ed3c25f47abd7f",
+    "compare_pilot_scores.py": "948398a792aff0d32172d6133ba895101c1fd406582e3b1c4300918dfba468e4",
+    "tests/test_ten.py": "8199a40a69497fce9377adf1571d9baa0f83038a09fad812e4b3cd844c54d4a9"
+  },
+  "python": "3.9.18",
+  "torch": "1.8.1+cu111",
+  "gpu": "NVIDIA GeForce RTX 3060 Ti",
+  "protocol_sha256": "fce3b366b665cf22241932cd00e239be51027718fa662458515b16732fdf69bd"
+}

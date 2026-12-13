@@ -1,0 +1,37 @@
+{
+  "base_revision": "905dfbf7d3a8092783c710665534dfa0a9c223f7",
+  "hypothesis": "Does a student top-cross-video agreement filter improve paired text-to-video R@1? This run does not estimate false-negative precision.",
+  "loss": "agreement",
+  "rule": "eight teacher best cross-video affinity >= diagonal AND same column as detached current student best cross-video cosine. First index wins ties, weight 0.75 in both denominators. No manual or model judgements.",
+  "control": "fifth_clip_s24",
+  "ablation": "eight_negative_s24",
+  "candidate": "ten_agreement_s24",
+  "seed": 24,
+  "split": "fourth-random",
+  "frames": 12,
+  "batch": 32,
+  "chunk": 4,
+  "smoke_updates": 10,
+  "pilot_updates": 1000,
+  "expected_pairs": 32000,
+  "order_sha256": "1393b484c5512397a025928c16b91ef7b1d1fffb94f4f9a93b3d82b016522c3b",
+  "exposure_sha256": "fe3085bc9b0b4fcba6865f3efc4148f30b01278a830508399bce1813f7c61596",
+  "caption_bank_sha256": "fe452818e275ccf51ff11a5219f4b7e62f9b0d2f3d4b360668df4ca11d2b2b25",
+  "score_sha256": {
+    "fifth_clip_s24": "587fad149f33a040829450d18a921461d2415b145689fcb435a8331ad5b359b0",
+    "eight_negative_s24": "0001d3d2dd67d7889dbaaadab615308aa2dabf4c3c5aadf29c609dee7ad48368",
+    "gradcache32_full_s24": "82587c0a5803519632fa5613be2af37adae528577a4072515347e386e90ea164",
+    "gradcache32_full_s25": "08b3c40c38c434ea4f873efcb7a0685ad988a575a966aaaec8e810ba9b508444"
+  },
+  "gate": "Internal 1000 paired queries vs CLIP. At least 10 net new R@1 hits AND paired bootstrap 95% lower bound > 0 pp. Otherwise stop. Eight is a secondary comparison only. No retries with changed parameters.",
+  "bootstrap_draws": 100000,
+  "bootstrap_seed": 24,
+  "full_seeds": [
+    24,
+    25
+  ],
+  "full_updates": 28125,
+  "full_epochs": 5,
+  "final": "Fresh 9K runs in order, no model selection on 1K-A. Evaluate epoch 5 only after both runs finish. Both R@1 differences positive and average >= 1 pp for adoption.",
+  "additional_diagnostics": "Recompute selection mass on ninth train capture without accessing labels. Descriptive only."
+}

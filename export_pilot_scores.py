@@ -16,7 +16,9 @@ from run_training_session import default_asset
 
 PILOTS = {'fifth_clip_s24': 1000, 'fifth_dcl_s24': 1000, 'batch_pilot_b48_s24': 667,
           'batch_pilot_b64_s24': 500, 'sixth_soft_s24': 1000, 'eight_negative_s24': 1000}
-FINAL_SEEDS = {'gradcache32_full_s24': 24, 'gradcache32_full_s25': 25}
+PILOTS['ten_agreement_s24'] = 1000
+FINAL_SEEDS = {'gradcache32_full_s24': 24, 'gradcache32_full_s25': 25,
+               'ten_full_s24': 24, 'ten_full_s25': 25}
 
 
 def main():
@@ -57,6 +59,10 @@ def main():
     checkpoint_path = args.checkpoints_root / args.experiment / f'checkpoint-epoch{epoch}.pth'
     checkpoint = torch.load(checkpoint_path, map_location='cpu')
     settings = checkpoint['training_settings']
+    if args.experiment.startswith('ten_'):
+        if settings['loss'] != 'agreement' or args.num_frames != 12 or (
+                final_seed is None and args.split != 'internal'):
+            raise ValueError('Ten requires agreement, 12 frames and internal-only pilot evaluation')
     if (checkpoint['epoch'], checkpoint['global_step'], checkpoint['partial_epoch'],
             settings['msrvtt_train_file'], settings['seed']) != (epoch, expected_steps, False, train_split, seed):
         raise ValueError('Checkpoint does not match the expected epoch, step count, training split and seed')

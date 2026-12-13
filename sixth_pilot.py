@@ -277,6 +277,12 @@ def main(argv=None):
         parser.add_argument('--split', choices=BANK_SPLITS, default=plan.RANDOM,
                             help='9k builds the bank for run_training_session.py --loss soft_target')
         args = parser.parse_args(argv)
+        # The already-running ten launcher predates the pilot-only decision.
+        # Block its next subprocess before any 9K data or weights are loaded.
+        status = ROOT / 'outputs/ten_run/status.json'
+        if args.split == '9k' and status.exists():
+            if json.loads(status.read_text(encoding='utf-8')).get('stage') == 'preparing_9k':
+                parser.error('Ten is pilot-only. The 9K feature build is on hold.')
         print(json.dumps(build_features(clip_path=args.clip_model_path, batch_size=args.batch_size,
                                         split=args.split), indent=2))
         return

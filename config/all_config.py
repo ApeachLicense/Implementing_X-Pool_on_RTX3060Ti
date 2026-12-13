@@ -49,7 +49,7 @@ class AllConfig(Config):
         parser.add_argument('--soft_target_temperature', type=float, default=DEFAULT_SOFT_TARGET_TEMPERATURE,
                             help='Softmax temperature of the frozen caption teacher')
         parser.add_argument('--soft_target_features',
-                            help='Frozen caption bank for --loss soft_target or negative_weighting')
+                            help='Frozen training caption bank for caption-teacher losses')
         parser.add_argument('--clip_lr', type=float, default=1e-6, help='Learning rate used for CLIP params')
         parser.add_argument('--noclip_lr', type=float, default=1e-5, help='Learning rate used for new params')
         parser.add_argument('--batch_size', type=int, default=32)
@@ -95,7 +95,7 @@ class AllConfig(Config):
                 parser.error(f'Caption bank not found: {args.soft_target_features}')
             from modules.soft_target import file_sha256
             args.soft_target_features_sha256 = file_sha256(args.soft_target_features)
-        elif args.loss == 'negative_weighting' or (args.loss == 'soft_target' and args.soft_target_alpha > 0):
+        elif args.loss in CAPTION_TEACHER_LOSSES and (args.loss != 'soft_target' or args.soft_target_alpha > 0):
             parser.error(f'--loss {args.loss} requires --soft_target_features')
         if not 0 <= args.grad_cache_chunk_size <= args.batch_size:
             parser.error('--grad_cache_chunk_size must be 0 (off) or in [1, batch_size]')

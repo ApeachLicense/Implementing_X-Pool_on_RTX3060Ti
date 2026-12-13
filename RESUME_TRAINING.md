@@ -2,6 +2,16 @@
 
 PowerShell에서 이 파일이 있는 저장소 루트로 이동한 뒤 실행합니다.
 
+## Ten 내부 파일럿 실행과 재개
+
+이 PC의 저장소 루트에서 아래 명령 하나로 실행한다. 실행 중인 작업은 `outputs/ten_run/status.json`과 해당 실험의 `training_steps.csv`에서 확인한다. 두 번째 실행은 잠금으로 차단된다.
+
+```powershell
+& '..\xpool\.venv\Scripts\python.exe' -B -u run_ten.py
+```
+
+내부 파일럿의 두 대조군과 점수 파일, 학습용 캡션 은행, Ninth의 CPU capture가 필요하다. 기존 테스트나 smoke와 다른 실험 폴더를 쓴다. 내부 평가가 끝나면 종료하며 본 학습으로 이어지지 않는다. PC 종료나 오류로 프로세스가 끝난 경우 원인을 확인하고 같은 명령을 쓴다. 저장된 체크포인트가 없는 불완전한 실행이나 기록이 서로 다른 경우 자동으로 덮어쓰지 않는다.
+
 ## GradCache-32 학습
 
 새 실험에는 배치 32, chunk 4, 새 실험 이름을 지정합니다. 같은 명령을 다시 실행하면 해당 실험의 `checkpoint-last.pth`에서 이어갑니다.

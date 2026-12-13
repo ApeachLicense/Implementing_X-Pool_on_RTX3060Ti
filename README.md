@@ -53,6 +53,46 @@ R@1/5/10은 42.8/68.2/77.9%였다. 기존 12장 τ=1보다 1위 적중이 15개 
 
 실행 상태는 `outputs/eleven/status.json`, 원본 순위는 `outputs/eleven/<실행 시각>/`, 단계별 요약은 `results/eleven/<실행 시각>.json`에 남긴다. 세 평가가 끝나면 종료한다. 학습과 공식 1K-A 평가는 실행하지 않는다.
 
+## Ten · Teacher와 Student의 후보 일치
+
+**연구 질문**은 캡션 teacher가 선택한 다른 영상 중 현재 X-Pool도 가장 혼동한 후보만 약화할 때 내부 text-to-video R@1이 개선되는가이다. 사람이 직접 매긴 라벨, AI 예비 판정, FIRE 라벨은 이번 선택·학습·진입 판정에 쓰지 않는다. 학습에는 기존 MSR-VTT 캡션을, 평가는 기존의 단일 정답 ID를 쓴다. 이 설계로 확인할 수 있는 것은 검색 성능과 학습 신호다. 실제로 관련된 영상의 비율은 추정하지 않는다.
+
+각 텍스트 행에서 동일 video ID를 모두 가린다. Eight의 frozen CLIP teacher가 고른 최고 캡션 유사도 후보가 원래 짝의 leave-one-out 유사도 이상이고, 현재 학생의 전체 32열 중 다른 ID 최고 cosine 열과 일치할 때만 선택한다. 동점은 첫 열로 결정한다. 선택 연산은 역전파에서 제외한다. 선택된 셀은 양방향 CLIP 분모에서 0.75배, 나머지는 1배다. One-hot target, 12프레임, 학습률, GradCache 32/4, 추론 점수는 유지한다. [손실 함수](modules/loss.py) · [사전 규칙](results/ten/protocol.json)
+
+1. CPU 회귀 검사와 학습 split·노출·순서·캡션 은행 해시를 확인하고 GPU 10회 smoke의 재계산, 유한한 loss, 선택 쌍 gradient와 체크포인트를 검증한다. Ninth의 기존 학습 capture는 독립 진단으로만 사용한다.
+2. 내부 8K 학습과 1K 검증에서 seed 24로 새로 1,000회 업데이트한다. 대조군은 `fifth_clip_s24`, Teacher 단독 비교군은 `eight_negative_s24`다. 각 군의 순열과 매 step 학습률을 대조한다. R@1/5/10, 새 적중과 이탈, paired bootstrap 95% 구간 및 McNemar p를 기록한다.
+3. CLIP보다 적중이 순증 10건 이상이고 R@1 차이의 paired 95% 하한이 0보다 크면 선별 기준을 충족한다. Eight와의 차이는 보조 분석이다. 신뢰구간은 고정된 체크포인트 사이의 질의 변동을 나타낸다.
+4. **선별 기준 충족 여부와 관계없이 파일럿 결과 저장 후 종료한다.** 12월 12일 실행 범위를 내부 검증까지로 변경했다. `pilot.json`의 `advance`는 사전 기준 충족 여부만 표시한다. 두 seed 9K 본 학습과 공식 1K-A 평가는 보류한다.
+
+실행과 재개 명령은 [재개 문서](RESUME_TRAINING.md)에 있다. `outputs/ten_run/status.json`에 현재 단계, `results/ten/`에 사전 검증과 파일럿 결과를 기록한다.
+
+### Ten 검증 기록
+
+12월 12일 Windows, Python 3.9.18, PyTorch 1.8.1+cu111에서 실행했다. 아래 검사는 모두 종료 코드 0이었다. [입력 해시와 실측 결과](results/ten/preflight.json) · [실험 계획](results/ten/protocol.json)
+
+| 검사 | 명령 | 결과 |
+| --- | --- | --- |
+| CPU 회귀 | `python -B -u -m unittest discover -s tests -v` | CUDA 비활성, 61개 통과 |
+| 노출 및 순서 | `python -B -u ten_pilot.py audit` | 32,000개 학습 쌍과 순서 해시 일치 |
+| 실제 GPU | `python -B -u ten_pilot.py smoke --arm agreement` | 10 updates, 11/320쌍 약화, feature replay 통과, 장치 최대 7,002 MiB |
+| 재개 검사 | `python -B -m unittest tests.test_ten -v` | 전용 7개 통과. 별도 임시 폴더에서 저장된 신뢰구간을 재비교하고 내용이 다른 결과를 거부하는 동작 확인 |
+
+GPU smoke는 파일럿과 별도 디렉터리에서 실행했다. 자동 실행기는 완료된 smoke를 검증하고 파일럿을 새로 초기화했다. 첫 10회 loss가 모두 일치했다. 학습 실행 후 재시작에서 JSON 배열과 Python 튜플을 같은 값으로 비교하도록 실행기를 보완했다. 최초 실행 파일의 해시는 사전 검증 기록에, 사본은 로컬 `outputs/ten_run/launch_runner.py`에 보존했다.
+
+### Ten 내부 파일럿 결과 (12월 13일)
+
+Seed 24로 1,000회 업데이트한 뒤 내부 1K 질의를 평가했다. 두 대조군 모두 학습 순서, 처리한 32,000쌍과 1,000단계의 학습률이 일치했다. [파일럿 결과와 체크포인트 해시](results/ten/pilot.json)
+
+| 조건 | R@1 (%) | R@5 (%) | R@10 (%) |
+| --- | ---: | ---: | ---: |
+| CLIP 기준 | 43.7 | 69.0 | 79.5 |
+| Eight · Teacher 단독 | 43.4 | 69.1 | 79.5 |
+| Ten · Teacher와 Student 일치 | 43.4 | 69.1 | 79.5 |
+
+CLIP 대비 1위 적중 1건을 얻고 4건을 잃었다. R@1 차이는 −0.3%p로 paired bootstrap 95% 구간은 [−0.8, +0.1]%p였다. Eight 대비 1건을 얻고 1건을 잃어 순증은 0건이었다. 사전 기준을 충족하지 못해 파일럿에서 종료했다. 9K 본 학습과 공식 1K-A 평가는 수행하지 않았다.
+
+실행 시점의 [사전 검증 기록](results/ten/preflight.json)과 현재 소스의 해시가 다른 파일은 `run_ten.py`, `run_training_session.py`, `tests/test_ten.py`다. 최초 실행기 사본, 파일럿 체크포인트와 점수 파일의 해시를 각 기록과 대조했다. 저장된 순위에서 1/5/10위 이내 적중 434/691/795건을 재확인했다.
+
 ## Ninth · Gradient-level Diagnosis
 
 `eight`에서 Inverted Softmax는 −2.3%p, negative weighting(0.75)은 −0.3%p였다. 후자는 R@1 적중 여부가 7/1,000개만 달라졌다. 이번 브랜치는 **teacher가 고른 negative가 기존 체크포인트의 logit gradient에서 얼마나 큰 비중을 차지하는지** 확인한다. [고정 프로토콜](results/ninth_diagnosis/protocol.json) · [Eight 비교](results/eight_20261211/negative_weighting_comparison.json)

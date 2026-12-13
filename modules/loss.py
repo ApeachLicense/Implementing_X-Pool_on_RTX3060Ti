@@ -155,18 +155,25 @@ class SoftTargetCLIPLoss(CLIPLoss):
 class ConfidenceNegativeCLIPLoss(CLIPLoss):
     """Keep one-hot targets and attenuate one teacher-selected cross-video negative per row."""
 
-    def __init__(self, strength=0.25):
+    def __init__(self, strength=0.25, require_agreement=False):
         super().__init__()
         if not 0 <= strength < 1:
             raise ValueError('Negative attenuation must be in [0, 1)')
         self.strength = strength
+        self.require_agreement = require_agreement
 
     def weights(self, sims, data):
         with torch.no_grad():
             relevance = batch_relevance(data, device=sims.device, dtype=sims.dtype)
             ids = torch.tensor(encode_video_ids(data.get('video_id'), len(sims)), device=sims.device)
-            best_value, best_index = relevance.masked_fill(ids[:, None] == ids[None, :], -math.inf).max(dim=1)
+            same = ids[:, None] == ids[None, :]
+            best_value, best_index = relevance.masked_fill(same, -math.inf).max(dim=1)
             eligible = best_value >= relevance.diag()
+            if self.require_agreement:
+                # Ten: compare paired column indices before attenuation, on the full
+                # batch. No gradient through the teacher or the student's decision.
+                student = sims.detach().masked_fill(same, -math.inf).argmax(dim=1)
+                eligible = eligible & best_index.eq(student) & ~same.all(dim=1)
             weights = torch.ones_like(sims)
             weights[eligible, best_index[eligible]] = 1 - self.strength
             return weights
@@ -226,5 +233,7 @@ class LossFactory:
                 getattr(config, 'soft_target_temperature', DEFAULT_SOFT_TARGET_TEMPERATURE))
         elif config.loss == 'negative_weighting':
             return ConfidenceNegativeCLIPLoss()
+        elif config.loss == 'agreement':
+            return ConfidenceNegativeCLIPLoss(require_agreement=True)
         else:
             raise ValueError(f'Unknown loss: {config.loss}')

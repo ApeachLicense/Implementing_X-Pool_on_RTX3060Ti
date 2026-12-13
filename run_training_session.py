@@ -48,9 +48,9 @@ def main(argv=None):
     parser.add_argument('--exp-name', default=LEGACY_EXPERIMENT)
     parser.add_argument('--resume', type=Path, help='Explicit checkpoint for a new output directory')
     parser.add_argument('--batch-size', type=int, default=4)
-    parser.add_argument('--loss', choices=('clip', 'supcon', 'dcl', 'soft_target'), default='clip')
+    parser.add_argument('--loss', choices=('clip', 'supcon', 'dcl', 'soft_target', 'agreement'), default='clip')
     parser.add_argument('--soft-target-features', type=Path,
-                        help='Caption bank for --loss soft_target (see sixth_pilot.py features)')
+                        help='Caption bank for soft_target or agreement (see sixth_pilot.py features)')
     parser.add_argument('--soft-target-temperature', type=float,
                         help='Teacher temperature selected in the soft-target pilot audit')
     chunk_modes = parser.add_mutually_exclusive_group()
@@ -65,6 +65,8 @@ def main(argv=None):
     parser.add_argument('--max-steps', type=int, default=0, help='Extra per-session step cap for smoke and pilot runs')
     parser.add_argument('--dry-run', action='store_true', help='Print the resolved command without training')
     args = parser.parse_args(argv)
+    if args.exp_name in ('ten_full_s24', 'ten_full_s25') and not args.dry_run:
+        parser.error('Ten is pilot-only. Full training is on hold.')
     seconds = args.hours * 3600
     if not math.isfinite(seconds) or seconds < 0:
         parser.error('--hours must be finite and nonnegative')
@@ -77,9 +79,11 @@ def main(argv=None):
     if args.check_recompute and not args.grad_cache_chunk_size:
         parser.error('--check-recompute requires --grad-cache-chunk-size')
     soft_target_features = None
-    if args.loss == 'soft_target':
+    if args.loss in ('soft_target', 'agreement'):
+        if args.loss == 'agreement' and args.soft_target_temperature is not None:
+            parser.error('Agreement uses a fixed denominator weight and no teacher temperature')
         if args.soft_target_features is None:
-            parser.error('--loss soft_target requires --soft-target-features')
+            parser.error(f'--loss {args.loss} requires --soft-target-features')
         soft_target_features = args.soft_target_features.expanduser().resolve()
         if not soft_target_features.is_file():
             parser.error(f'Caption bank not found: {soft_target_features}')

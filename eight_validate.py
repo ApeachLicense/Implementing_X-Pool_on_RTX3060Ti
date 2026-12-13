@@ -39,14 +39,14 @@ def step_log(folder):
         return list(csv.DictReader(handle))
 
 
-def check_smoke(protocol):
+def check_smoke(protocol, folder=SMOKE):
     import torch
 
-    monitor = read_json(SMOKE / 'monitor_report.json')
+    monitor = read_json(folder / 'monitor_report.json')
     profile = monitor['training_profile']
     steps = protocol['smoke_updates']
-    rows = step_log(SMOKE)
-    log = (SMOKE / 'training.log').read_text(encoding='utf-8')
+    rows = step_log(folder)
+    log = (folder / 'training.log').read_text(encoding='utf-8')
     audit = [json.loads(line.removeprefix('negative_weight_audit ')) for line in log.splitlines()
              if line.startswith('negative_weight_audit ')]
     selected = sum(row['selected_pairs'] for row in audit)
@@ -60,7 +60,7 @@ def check_smoke(protocol):
             and monitor['gpu_samples'] and 0 < monitor['gpu_peak_used_mib'] <= 8192
             and profile['settings']['soft_target_features_sha256'] == protocol['caption_bank_sha256']):
         raise RuntimeError('The 10-step smoke did not satisfy the weighting, replay, or VRAM checks')
-    checkpoint = torch.load(SMOKE / 'checkpoint-last.pth', map_location='cpu')
+    checkpoint = torch.load(folder / 'checkpoint-last.pth', map_location='cpu')
     if checkpoint['global_step'] != steps or not checkpoint['partial_epoch']:
         raise RuntimeError('Unexpected step-limited checkpoint')
     return {'steps': steps, 'pairs': profile['processed_pairs'], 'downweighted_pairs': selected,
@@ -70,9 +70,9 @@ def check_smoke(protocol):
             'checkpoint': 'checkpoint-last.pth', 'wall_time_seconds': monitor['wall_time_seconds']}
 
 
-def verify_matched_conditions(protocol):
-    candidate = read_json(PILOT / 'training_profile.json')
-    control = read_json(CONTROL / 'training_profile.json')
+def verify_matched_conditions(protocol, pilot=PILOT, baseline=CONTROL, log_reader=step_log):
+    candidate = read_json(pilot / 'training_profile.json')
+    control = read_json(baseline / 'training_profile.json')
     keys = ('dataset_name', 'msrvtt_train_file', 'num_frames', 'video_sample_type', 'input_res',
             'clip_arch', 'clip_lr', 'noclip_lr', 'warmup_proportion', 'weight_decay', 'pooling_type',
             'transformer_dropout', 'grad_cache_chunk_size', 'accumulation_chunk_size', 'batch_size',
@@ -81,7 +81,7 @@ def verify_matched_conditions(protocol):
             or any(control[key] != candidate[key] for key in ('tf32_matmul', 'tf32_cudnn', 'precision'))
             or candidate['settings']['soft_target_features_sha256'] != protocol['caption_bank_sha256']):
         raise RuntimeError('The control and candidate training profiles do not match the protocol')
-    control_steps, candidate_steps = step_log(CONTROL), step_log(PILOT)
+    control_steps, candidate_steps = log_reader(baseline), log_reader(pilot)
     if len(control_steps) != len(candidate_steps):
         raise RuntimeError('The control and candidate used different update counts')
     for first, second in zip(control_steps, candidate_steps):
