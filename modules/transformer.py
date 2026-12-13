@@ -1,7 +1,6 @@
 import math
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
 from config.base_config import Config
 
 class MultiHeadedAttention(nn.Module):
@@ -11,6 +10,9 @@ class MultiHeadedAttention(nn.Module):
         self.num_heads = config.num_mha_heads
         assert self.embed_dim % self.num_heads == 0
         self.head_dim = self.embed_dim // self.num_heads
+        # Evaluation-only frame weighting, separate from CLIP's retrieval logit scale.
+        self.frame_temperature = 1.0
+        self.frame_softmax = nn.Softmax(dim=2)
         
         self.q_proj = nn.Linear(self.embed_dim, self.embed_dim)
         self.k_proj = nn.Linear(self.embed_dim, self.embed_dim)
@@ -18,6 +20,11 @@ class MultiHeadedAttention(nn.Module):
         self.out_proj = nn.Linear(self.embed_dim, self.embed_dim)
 
     
+    def set_eval_temperature(self, temperature):
+        if not math.isfinite(temperature) or temperature <= 0:
+            raise ValueError('Frame temperature must be finite and positive')
+        self.frame_temperature = float(temperature)
+
     def forward(self, text_embeds, video_embeds):
         """
         Input
@@ -49,7 +56,9 @@ class MultiHeadedAttention(nn.Module):
         # num_vids x num_heads x num_frames x num_texts
         attention_logits = k @ q
         attention_logits = attention_logits / math.sqrt(self.head_dim)
-        attention_weights = F.softmax(attention_logits, dim=2)
+        if not self.training and self.frame_temperature != 1.0:
+            attention_logits = attention_logits / self.frame_temperature
+        attention_weights = self.frame_softmax(attention_logits)
 
         # num_vids x num_heads x head_dim x num_texts
         attention = v @ attention_weights

@@ -1,0 +1,16 @@
+{
+  "branch": "twelve",
+  "base_head": "905dfbf7d3a8092783c710665534dfa0a9c223f7",
+  "scope": "Internal 1000 only. No training, labels for model selection, 1K-A, temperature change or bias correction.",
+  "checkpoint_sha256": "69dd69f59a10fd95f0814061c07784728649e6d0b38405d1c5564ed74a9075b3",
+  "source": "fifth_clip_s24",
+  "seed": 24,
+  "eval_batch": 4,
+  "frames": 24,
+  "temperature": 1,
+  "reference_24": ".cache/frame_teacher_20261210_1426/fifth_clip_s24_f24_scores.npz",
+  "reference_24_sha256": "22eb45357002bd40ba49c99dbba6fb41a7e0dc306f8fb176a8dfd6545fe38714",
+  "rule": "Uniform sampling once. Reproduce 24-frame single pooling (same ranks, top1 IDs and cosine abs error <= 1e-5), retain the exact frame features and pool zero-based positions 0::2 and 1::2 independently. Arithmetic mean of two cosine matrices, no score normalization or tuning.",
+  "primary": "B minus single pooling of the identical 24 frames. R@1 improvement supported if positive with paired 95% bootstrap lower bound above zero. R@5/10, wins, losses, top1 disagreement, exact McNemar. 100000 query draws, seed 24.",
+  "secondary": "B minus original 12-frame baseline for context. This also changes sampled positions. Exploratory on reused internal split. Stop after reporting regardless of outcome."
+}

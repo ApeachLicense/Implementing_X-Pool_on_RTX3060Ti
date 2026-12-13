@@ -1,0 +1,17 @@
+{
+  "branch": "eleven",
+  "base_head": "905dfbf7d3a8092783c710665534dfa0a9c223f7",
+  "parent_protocol": "results/eleven/protocol.json",
+  "fixed_run": "20261213_013419_393517",
+  "checkpoint": "fifth_clip_s24/checkpoint-epoch1.pth",
+  "split": "fourth-random internal 1000",
+  "seed": 24,
+  "frames": 12,
+  "eval_batch": 4,
+  "optimizer_updates": 0,
+  "official_evaluation": false,
+  "rule": "One frozen rule. For each query compute normalized entropy of tau=1 attention for every gallery video. For N videos use tau=0.5 for H <= ceil(N/3)th smallest entropy and tau=2 elsewhere, including all boundary ties in the lower group. Compute over the complete gallery, never a 4-video loader batch. No positive IDs, ranks, labels or query text metadata in routing.",
+  "verification": "Reproduce fixed tau=1 with canonical GPU encoding and CPU pooling; verify rank and score identity. Replay the full pooling inputs with adaptive attention. Cross-check every adaptive cosine against the selected cell of the two archived fixed runs (absolute tolerance 1e-5).",
+  "primary": "Paired internal R@1 difference in percentage points vs tau=1, query bootstrap 100000 seed 24 and exact McNemar. Report gains/losses and R@5/10. No parameter search, follow-up training or automatic adoption.",
+  "interpretation": "Exploratory follow-up on the same split as the motivating post-hoc 45.5% calculation. That calculation uses positive IDs and selects one temperature for a whole query; it is not a deployable baseline or bound for pairwise routing. Ground-truth entropy groups for post-hoc diagnostics only."
+}

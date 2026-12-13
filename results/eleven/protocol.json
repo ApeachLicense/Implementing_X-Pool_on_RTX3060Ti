@@ -1,0 +1,25 @@
+{
+  "branch": "eleven",
+  "base_head": "905dfbf7d3a8092783c710665534dfa0a9c223f7",
+  "experiment": "fifth_clip_s24",
+  "epoch": 1,
+  "training_updates": 1000,
+  "checkpoint_sha256": "69dd69f59a10fd95f0814061c07784728649e6d0b38405d1c5564ed74a9075b3",
+  "reference_sha256": "587fad149f33a040829450d18a921461d2415b145689fcb435a8331ad5b359b0",
+  "split": "fourth-random",
+  "seed": 24,
+  "frames": 12,
+  "eval_batch": 4,
+  "queries": 1000,
+  "temperatures": [
+    1,
+    0.5,
+    2
+  ],
+  "scope": "Internal validation only. Frozen weights. No training, annotation, official evaluation or automatic follow-up.",
+  "rule": "softmax over frames of (KQ / sqrt(head_dim)) / tau. All else unchanged. tau=1 must reproduce the saved order of queries, ranks, top-1 indices and scores (absolute tolerance 1e-5).",
+  "primary": "Paired R@1 difference in percentage points versus tau=1; report both contrasts regardless of direction. Exploratory: two contrasts on a reused split. No selection on official data.",
+  "secondary": "R@5/10, changed top-1, gains, losses, paired bootstrap 95% CI, exact McNemar and normalized entropy of the ground truth video's attention. Entropy groups fixed at baseline for descriptive analysis only.",
+  "bootstrap_draws": 100000,
+  "bootstrap_seed": 24
+}

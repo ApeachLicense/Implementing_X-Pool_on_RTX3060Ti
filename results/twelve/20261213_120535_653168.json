@@ -1,0 +1,109 @@
+{
+  "run": "20261213_120535_653168",
+  "completed": true,
+  "split": "internal",
+  "optimizer_updates": 0,
+  "checkpoint_sha256": "69dd69f59a10fd95f0814061c07784728649e6d0b38405d1c5564ed74a9075b3",
+  "torch": "1.8.1+cu111",
+  "gpu": "NVIDIA GeForce RTX 3060 Ti",
+  "joint": {
+    "tau": 1.0,
+    "elapsed_seconds": 246.61,
+    "peak_allocated_mib": 918.46484375,
+    "scores_sha256": "3e9e4287de14e4f026bfd4a31ea0c26743499cf2278276797accd5b31c08dce2",
+    "entropy_mean": 0.955740749835968,
+    "entropy_median": 0.9740222692489624,
+    "recall": {
+      "R1": 44.9,
+      "R5": 70.5,
+      "R10": 79.9
+    },
+    "frames": 24,
+    "max_reference_error": 0.0
+  },
+  "vs_joint_24": {
+    "queries": 1000,
+    "R1": {
+      "control": 44.9,
+      "candidate": 44.6,
+      "difference_pp": -0.30000000000000027,
+      "gained": 1,
+      "lost": 4,
+      "paired_bootstrap_95ci_pp": [
+        -0.8,
+        0.1
+      ],
+      "exact_mcnemar_p": 0.375
+    },
+    "R5": {
+      "control": 70.5,
+      "candidate": 70.19999999999999,
+      "difference_pp": -0.30000000000000027,
+      "gained": 1,
+      "lost": 4
+    },
+    "R10": {
+      "control": 79.9,
+      "candidate": 79.9,
+      "difference_pp": 0.0,
+      "gained": 0,
+      "lost": 0
+    },
+    "bootstrap": {
+      "draws": 100000,
+      "seed": 24,
+      "method": "percentile, numpy default_rng"
+    }
+  },
+  "vs_original_12": {
+    "queries": 1000,
+    "R1": {
+      "control": 43.7,
+      "candidate": 44.6,
+      "difference_pp": 0.9000000000000008,
+      "gained": 28,
+      "lost": 19,
+      "paired_bootstrap_95ci_pp": [
+        -0.4,
+        2.1999999999999997
+      ],
+      "exact_mcnemar_p": 0.24296021728332562
+    },
+    "R5": {
+      "control": 69.0,
+      "candidate": 70.19999999999999,
+      "difference_pp": 1.200000000000001,
+      "gained": 24,
+      "lost": 12
+    },
+    "R10": {
+      "control": 79.5,
+      "candidate": 79.9,
+      "difference_pp": 0.40000000000000036,
+      "gained": 18,
+      "lost": 14
+    },
+    "bootstrap": {
+      "draws": 100000,
+      "seed": 24,
+      "method": "percentile, numpy default_rng"
+    }
+  },
+  "changed_top1_vs_joint": 12,
+  "changed_top1_vs_original": 134,
+  "view_top1_disagreements": 172,
+  "scores_sha256": "380e9a8ecb1ccdd8d450492fb366c01371d2e77094cf716ef153e0c1b5b53743",
+  "source_sha256": {
+    "run_twelve.py": "9ed5e9d1f294af944a37701edbd8cc01ee443209fabf6a5032260f7b6384af12",
+    "run_eleven_query.py": "edbc0a28d495c36c77f5a5258a612e6243b87b7a761f78a4d0186c0d96cd3352",
+    "run_eleven.py": "636810aa0b0085707331e8edfa8916b4955f94a553f9c39e97a726d7ec3c711b",
+    "modules/transformer.py": "2b734bf92f1fdf8f3311ea6e26beb93332a3955b0c2551281a643ff59dcd8efa",
+    "modules/metrics.py": "c8754eff9529c16ce278f30716bff81208c34f743fb722c112365fd9376c5ad0",
+    "datasets/video_capture.py": "1032928aac142687ced75cfd43c9064dcc13acbb77694cd967be52ab36e074ed",
+    "compare_pilot_scores.py": "948398a792aff0d32172d6133ba895101c1fd406582e3b1c4300918dfba468e4",
+    "results/twelve/protocol.json": "dda65ef291c405def77c85fd887c8b43e7f13e1d7c86d9ce900215ff457825ab",
+    "tests/test_twelve.py": "154c912f9b4a13bc4f0ca6be5a217c72df3724e3cfed35c6989245d83e9f1b31"
+  },
+  "two_view_pool_seconds": 19.953,
+  "total_seconds": 281.078
+}

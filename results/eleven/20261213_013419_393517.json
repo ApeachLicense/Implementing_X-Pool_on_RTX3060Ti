@@ -1,0 +1,179 @@
+{
+  "run": "20261213_013419_393517",
+  "split": "internal",
+  "optimizer_updates": 0,
+  "completed": true,
+  "source_sha256": {
+    "run_eleven.py": "8b1b141d87534db12dedf3593992777bc24dd6ed6b4fa7c6cc2edc3a54dc8b75",
+    "modules/transformer.py": "2b734bf92f1fdf8f3311ea6e26beb93332a3955b0c2551281a643ff59dcd8efa",
+    "test.py": "088f22cef9b243bdf29fe11cf16caa8bef469b4fc70f1becfea41151d68d6195",
+    "compare_pilot_scores.py": "948398a792aff0d32172d6133ba895101c1fd406582e3b1c4300918dfba468e4",
+    "results/eleven/protocol.json": "cb503c7332377dd649eca1055c73ae91d839ac87d1d9a1dd772a83412f18c6c2"
+  },
+  "torch": "1.8.1+cu111",
+  "gpu": "NVIDIA GeForce RTX 3060 Ti",
+  "evaluations": [
+    {
+      "tau": 1,
+      "elapsed_seconds": 137.64,
+      "peak_allocated_mib": 750.30859375,
+      "scores_sha256": "a4dd3aa53c1d99704763e7d1045732623dd4d5388f8d537236d0a9d806904a1c",
+      "entropy_mean": 0.9449663162231445,
+      "entropy_median": 0.9697229266166687,
+      "recall": {
+        "R1": 43.7,
+        "R5": 69.0,
+        "R10": 79.5
+      },
+      "control_max_abs_diff": 0.0
+    },
+    {
+      "tau": 0.5,
+      "elapsed_seconds": 129.391,
+      "peak_allocated_mib": 750.30859375,
+      "scores_sha256": "a071ffd97161b4289baad912f420bc1a059ee1ece00ce3f58b01060b302bef06",
+      "entropy_mean": 0.8577531576156616,
+      "entropy_median": 0.9055467844009399,
+      "recall": {
+        "R1": 41.5,
+        "R5": 68.2,
+        "R10": 78.6
+      },
+      "vs_tau_1": {
+        "queries": 1000,
+        "R1": {
+          "control": 43.7,
+          "candidate": 41.5,
+          "difference_pp": -2.200000000000002,
+          "gained": 14,
+          "lost": 36,
+          "paired_bootstrap_95ci_pp": [
+            -3.5999999999999996,
+            -0.8
+          ],
+          "exact_mcnemar_p": 0.0026021714567221466
+        },
+        "R5": {
+          "control": 69.0,
+          "candidate": 68.2,
+          "difference_pp": -0.7999999999999896,
+          "gained": 16,
+          "lost": 24
+        },
+        "R10": {
+          "control": 79.5,
+          "candidate": 78.60000000000001,
+          "difference_pp": -0.9000000000000008,
+          "gained": 10,
+          "lost": 19
+        },
+        "bootstrap": {
+          "draws": 100000,
+          "seed": 24,
+          "method": "percentile, numpy default_rng"
+        },
+        "changed_top1": 148,
+        "baseline_entropy_tertiles_low_to_high": [
+          {
+            "n": 334,
+            "mean_entropy_delta": -0.17094115912914276,
+            "improved_rank": 57,
+            "worse_rank": 41,
+            "baseline_hits": 177,
+            "candidate_hits": 180
+          },
+          {
+            "n": 333,
+            "mean_entropy_delta": -0.06914529204368591,
+            "improved_rank": 54,
+            "worse_rank": 82,
+            "baseline_hits": 142,
+            "candidate_hits": 132
+          },
+          {
+            "n": 333,
+            "mean_entropy_delta": -0.02130137011408806,
+            "improved_rank": 22,
+            "worse_rank": 143,
+            "baseline_hits": 118,
+            "candidate_hits": 103
+          }
+        ]
+      }
+    },
+    {
+      "tau": 2,
+      "elapsed_seconds": 122.891,
+      "peak_allocated_mib": 750.30859375,
+      "scores_sha256": "567fe57e6dd73629e28cb2e2a4abfc7de6ce9799deeeedcbe43856a4de906d2d",
+      "entropy_mean": 0.9829588532447815,
+      "entropy_median": 0.9915058612823486,
+      "recall": {
+        "R1": 43.4,
+        "R5": 68.6,
+        "R10": 77.7
+      },
+      "vs_tau_1": {
+        "queries": 1000,
+        "R1": {
+          "control": 43.7,
+          "candidate": 43.4,
+          "difference_pp": -0.30000000000000027,
+          "gained": 19,
+          "lost": 22,
+          "paired_bootstrap_95ci_pp": [
+            -1.6,
+            1.0
+          ],
+          "exact_mcnemar_p": 0.755228657504631
+        },
+        "R5": {
+          "control": 69.0,
+          "candidate": 68.60000000000001,
+          "difference_pp": -0.39999999999998925,
+          "gained": 13,
+          "lost": 17
+        },
+        "R10": {
+          "control": 79.5,
+          "candidate": 77.7,
+          "difference_pp": -1.8000000000000016,
+          "gained": 6,
+          "lost": 24
+        },
+        "bootstrap": {
+          "draws": 100000,
+          "seed": 24,
+          "method": "percentile, numpy default_rng"
+        },
+        "changed_top1": 114,
+        "baseline_entropy_tertiles_low_to_high": [
+          {
+            "n": 334,
+            "mean_entropy_delta": 0.0850704237818718,
+            "improved_rank": 23,
+            "worse_rank": 95,
+            "baseline_hits": 177,
+            "candidate_hits": 159
+          },
+          {
+            "n": 333,
+            "mean_entropy_delta": 0.0228143148124218,
+            "improved_rank": 66,
+            "worse_rank": 50,
+            "baseline_hits": 142,
+            "candidate_hits": 150
+          },
+          {
+            "n": 333,
+            "mean_entropy_delta": 0.005951668601483107,
+            "improved_rank": 110,
+            "worse_rank": 17,
+            "baseline_hits": 118,
+            "candidate_hits": 125
+          }
+        ]
+      }
+    }
+  ]
+}

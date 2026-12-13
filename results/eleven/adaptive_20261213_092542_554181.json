@@ -1,0 +1,106 @@
+{
+  "paired": {
+    "queries": 1000,
+    "R1": {
+      "control": 43.7,
+      "candidate": 42.3,
+      "difference_pp": -1.4000000000000012,
+      "gained": 19,
+      "lost": 33,
+      "paired_bootstrap_95ci_pp": [
+        -2.8000000000000003,
+        0.0
+      ],
+      "exact_mcnemar_p": 0.07039422106706228
+    },
+    "R5": {
+      "control": 69.0,
+      "candidate": 68.10000000000001,
+      "difference_pp": -0.8999999999999897,
+      "gained": 21,
+      "lost": 30
+    },
+    "R10": {
+      "control": 79.5,
+      "candidate": 78.3,
+      "difference_pp": -1.200000000000001,
+      "gained": 13,
+      "lost": 25
+    },
+    "bootstrap": {
+      "draws": 100000,
+      "seed": 24,
+      "method": "percentile, numpy default_rng"
+    }
+  },
+  "entropy_groups": [
+    {
+      "group": "low",
+      "n": 334,
+      "baseline_hits": 177,
+      "adaptive_hits": 182,
+      "sharp_gt": 334,
+      "improved": 64,
+      "worse": 34
+    },
+    {
+      "group": "middle",
+      "n": 333,
+      "baseline_hits": 142,
+      "adaptive_hits": 136,
+      "sharp_gt": 258,
+      "improved": 62,
+      "worse": 92
+    },
+    {
+      "group": "high",
+      "n": 333,
+      "baseline_hits": 118,
+      "adaptive_hits": 105,
+      "sharp_gt": 21,
+      "improved": 14,
+      "worse": 156
+    }
+  ],
+  "scores_sha256": "a69724989821466ebce987b9a2431f50c836eeee86de1dcdd2000aafff7d7806",
+  "changed_top1": 156,
+  "pairs": 1000000,
+  "sharp_pairs": 334002,
+  "sharp_top1": 729,
+  "mean_paired_entropy": 0.8709579706192017,
+  "run": "20261213_092542_554181",
+  "completed": true,
+  "split": "internal",
+  "optimizer_updates": 0,
+  "baseline": {
+    "tau": 1.0,
+    "elapsed_seconds": 132.516,
+    "peak_allocated_mib": 750.30859375,
+    "scores_sha256": "279cbe0fab8d60b89b6370499f13a2154989a79ac859538f01fe4d773a02caf4",
+    "entropy_mean": 0.9449663162231445,
+    "entropy_median": 0.9697229266166687,
+    "recall": {
+      "R1": 43.7,
+      "R5": 69.0,
+      "R10": 79.5
+    },
+    "max_reference_error": 0.0,
+    "max_fixed_error": 0.0
+  },
+  "fixed_cell_max_abs_error": 0.0,
+  "source_sha256": {
+    "run_eleven_adaptive.py": "3914ca07cabfb945a6620b45645e0c850c3feda3feea500eedcc3dc9a366a337",
+    "run_eleven.py": "e4f97cd80ac634b0a175e1c11cb34b84d79dbbf52a59e071aaf5194128ec7885",
+    "modules/adaptive_attention.py": "c321cf25498e361e1259ee5c2b1d61b25632d21249ba705e7329800d498c0952",
+    "modules/transformer.py": "2b734bf92f1fdf8f3311ea6e26beb93332a3955b0c2551281a643ff59dcd8efa",
+    "compare_pilot_scores.py": "948398a792aff0d32172d6133ba895101c1fd406582e3b1c4300918dfba468e4",
+    "results/eleven/protocol.json": "cb503c7332377dd649eca1055c73ae91d839ac87d1d9a1dd772a83412f18c6c2",
+    "results/eleven/adaptive_protocol.json": "a1defb0f8d4c8e477fc78f5410d1efc6d71854d8269f30996afbac74a1a77849",
+    "tests/test_eleven_adaptive.py": "80c6d3f168d80abf6ce0fb80856611edd3151cf554c8c9f670cebda6568271c2"
+  },
+  "checkpoint_sha256": "69dd69f59a10fd95f0814061c07784728649e6d0b38405d1c5564ed74a9075b3",
+  "gpu": "NVIDIA GeForce RTX 3060 Ti",
+  "torch": "1.8.1+cu111",
+  "pooling_seconds": 8.937,
+  "total_seconds": 155.422
+}

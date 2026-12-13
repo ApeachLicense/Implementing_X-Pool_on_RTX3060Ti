@@ -12,8 +12,7 @@ from modules.loss import LossFactory
 from trainer.trainer import Trainer
 
 
-def main():
-    config = AllConfig()
+def build_evaluator(config):
     os.environ['TOKENIZERS_PARALLELISM'] = "false"
     if not config.no_tensorboard:
         writer = SummaryWriter(log_dir=config.tb_log_dir)
@@ -63,7 +62,11 @@ def main():
             trainer.load_checkpoint("checkpoint-epoch{}.pth".format(config.load_epoch))
         else:
             trainer.load_checkpoint("model_best.pth")    
-    trainer.validate()
+    return trainer
+
+
+def main():
+    build_evaluator(AllConfig()).validate()
 
 
 if __name__ == '__main__':

@@ -1,0 +1,11 @@
+{
+  "branch": "eleven",
+  "base_head": "905dfbf7d3a8092783c710665534dfa0a9c223f7",
+  "scope": "Internal 1000 only, frozen fifth_clip_s24. No official evaluation, new training or tuning. Follow-up on previously examined data.",
+  "fixed_run": "20261213_013419_393517",
+  "entropy_run": "20261213_092542_554181",
+  "entropy_npz_sha256": "a69724989821466ebce987b9a2431f50c836eeee86de1dcdd2000aafff7d7806",
+  "rule": "Mean tau=1 frame entropy of top five videos according to tau=1 cosine. Split queries into two folds using numpy default_rng(24).permutation(1000). For each query apply the 167th lowest mean of the opposite 500 unlabelled queries as cutoff. Use tau=0.5 for the entire row at or below the cutoff and tau=2 otherwise. No ground truth inputs to the selector.",
+  "primary": "R@1 delta vs 12-frame tau=1. Secondary R@5/10, paired gains and losses, McNemar, fixed-prediction query bootstrap (100000, seed 24). No threshold refitting during bootstrap. Report both folds. Exploratory only.",
+  "success": "Positive internal R@1 delta with paired 95% lower bound above 0. No search after scoring."
+}
