@@ -1,0 +1,176 @@
+{
+  "processed_at": "2026-12-12T12:42:50.014842+09:00",
+  "reviewer": "single human, submitted blinded review CSV",
+  "submitted_csv_sha256": "ce3918c9d0b6a668f6c333e8b7043bda241e2e1111dff722ea34802cacfd887a",
+  "original_blank_csv_sha256": "4c81adfc311b776e7b4bb68579599320a41c1623d94c56d0bbae0839a9d9aec1",
+  "source_capture_sha256": "d76e2fd9810658d866006f0eebe2ad3b7610e85fa31c4d6b2a8c99a15b586be6",
+  "scoring_command": "python ninth_diagnosis.py score-review --out outputs/ninth_human_scoring",
+  "verified_items": 80,
+  "groups": {
+    "student_hard_unselected": {
+      "relevant": 15,
+      "irrelevant": 24,
+      "uncertain": 1,
+      "precision_among_decidable": 0.38461538461538464,
+      "sampled": 40,
+      "decidable": 39,
+      "coverage": 0.975
+    },
+    "teacher_selected": {
+      "relevant": 17,
+      "irrelevant": 23,
+      "uncertain": 0,
+      "precision_among_decidable": 0.425,
+      "sampled": 40,
+      "decidable": 40,
+      "coverage": 1.0
+    }
+  },
+  "teacher_minus_student_hard_difference_among_decidable_pp": 4.038461538461535,
+  "teacher_minus_student_hard_extreme_uncertain_assignment_bounds_pp": [
+    2.5,
+    5.0
+  ],
+  "comparison_with_ai_preliminary": {
+    "human_totals": {
+      "relevant": 32,
+      "irrelevant": 47,
+      "uncertain": 1
+    },
+    "ai_totals": {
+      "relevant": 17,
+      "irrelevant": 51,
+      "uncertain": 12
+    },
+    "both_decidable_items": 67,
+    "same_label_among_both_decidable": 55,
+    "agreement_among_both_decidable": 0.8208955223880597,
+    "cross_tab_human_rows_ai_columns": {
+      "relevant": {
+        "relevant": 16,
+        "irrelevant": 11,
+        "uncertain": 5
+      },
+      "irrelevant": {
+        "relevant": 1,
+        "irrelevant": 39,
+        "uncertain": 7
+      },
+      "uncertain": {
+        "relevant": 0,
+        "irrelevant": 1,
+        "uncertain": 0
+      }
+    },
+    "per_group_decidable_relevance_delta_human_minus_ai_pp": {
+      "student_hard_unselected": 14.932126696832581,
+      "teacher_selected": 16.02941176470588
+    }
+  },
+  "partial_oracle": {
+    "combined": {
+      "excluded_pairs": 32,
+      "excluded_mass": 0.11782467352463404,
+      "fraction_of_baseline_negative_gradient": 0.01820607874729048,
+      "mean_batch_relative_l2": 0.04812693414346969,
+      "batches_with_exclusions": 21
+    },
+    "student_hard_unselected": {
+      "excluded_pairs": 15,
+      "excluded_mass": 0.06066435734250987,
+      "fraction_of_baseline_negative_gradient": 0.009373758771337403,
+      "mean_batch_relative_l2": 0.030606291485382076,
+      "batches_with_exclusions": 14
+    },
+    "teacher_selected": {
+      "excluded_pairs": 17,
+      "excluded_mass": 0.05716031618212415,
+      "fraction_of_baseline_negative_gradient": 0.008832319975953075,
+      "mean_batch_relative_l2": 0.02452239931189539,
+      "batches_with_exclusions": 14
+    }
+  },
+  "labels_by_item_id": {
+    "N001": "irrelevant",
+    "N002": "irrelevant",
+    "N003": "irrelevant",
+    "N004": "relevant",
+    "N005": "irrelevant",
+    "N006": "irrelevant",
+    "N007": "irrelevant",
+    "N008": "relevant",
+    "N009": "irrelevant",
+    "N010": "relevant",
+    "N011": "irrelevant",
+    "N012": "uncertain",
+    "N013": "relevant",
+    "N014": "relevant",
+    "N015": "irrelevant",
+    "N016": "relevant",
+    "N017": "irrelevant",
+    "N018": "irrelevant",
+    "N019": "relevant",
+    "N020": "irrelevant",
+    "N021": "relevant",
+    "N022": "relevant",
+    "N023": "relevant",
+    "N024": "relevant",
+    "N025": "relevant",
+    "N026": "irrelevant",
+    "N027": "relevant",
+    "N028": "irrelevant",
+    "N029": "relevant",
+    "N030": "irrelevant",
+    "N031": "irrelevant",
+    "N032": "irrelevant",
+    "N033": "irrelevant",
+    "N034": "relevant",
+    "N035": "irrelevant",
+    "N036": "relevant",
+    "N037": "relevant",
+    "N038": "irrelevant",
+    "N039": "relevant",
+    "N040": "irrelevant",
+    "N041": "relevant",
+    "N042": "irrelevant",
+    "N043": "relevant",
+    "N044": "relevant",
+    "N045": "relevant",
+    "N046": "irrelevant",
+    "N047": "irrelevant",
+    "N048": "irrelevant",
+    "N049": "irrelevant",
+    "N050": "irrelevant",
+    "N051": "relevant",
+    "N052": "relevant",
+    "N053": "relevant",
+    "N054": "irrelevant",
+    "N055": "relevant",
+    "N056": "irrelevant",
+    "N057": "relevant",
+    "N058": "irrelevant",
+    "N059": "irrelevant",
+    "N060": "irrelevant",
+    "N061": "relevant",
+    "N062": "irrelevant",
+    "N063": "irrelevant",
+    "N064": "irrelevant",
+    "N065": "irrelevant",
+    "N066": "irrelevant",
+    "N067": "irrelevant",
+    "N068": "irrelevant",
+    "N069": "irrelevant",
+    "N070": "relevant",
+    "N071": "irrelevant",
+    "N072": "irrelevant",
+    "N073": "relevant",
+    "N074": "irrelevant",
+    "N075": "irrelevant",
+    "N076": "irrelevant",
+    "N077": "irrelevant",
+    "N078": "irrelevant",
+    "N079": "relevant",
+    "N080": "relevant"
+  },
+  "scope": "Descriptive single-human review of the prespecified sampled pairs. Oracle intervention uses the fixed CPU FP32 checkpoint capture."
+}

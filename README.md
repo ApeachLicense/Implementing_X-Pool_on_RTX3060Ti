@@ -53,12 +53,12 @@ R@1/5/10은 42.8/68.2/77.9%였다. 기존 12장 τ=1보다 1위 적중이 15개 
 
 실행 상태는 `outputs/eleven/status.json`, 원본 순위는 `outputs/eleven/<실행 시각>/`, 단계별 요약은 `results/eleven/<실행 시각>.json`에 남긴다. 세 평가가 끝나면 종료한다. 학습과 공식 1K-A 평가는 실행하지 않는다.
 
-## Ninth · Gradient-level Diagnosis (준비, 미실행)
+## Ninth · Gradient-level Diagnosis
 
-`eight`에서 Inverted Softmax는 −2.3%p, negative weighting(0.75)은 −0.3%p였다. 후자는 R@1 적중 여부가 7/1,000개만 달라졌다. 이번 브랜치는 새 loss나 9K 학습이 아니라 **teacher가 고른 negative가 실제 학습 신호를 얼마나 차지하는지** 확인한다. [고정 프로토콜](results/ninth_diagnosis/protocol.json) · [Eight 비교](results/eight_20261211/negative_weighting_comparison.json)
+`eight`에서 Inverted Softmax는 −2.3%p, negative weighting(0.75)은 −0.3%p였다. 후자는 R@1 적중 여부가 7/1,000개만 달라졌다. 이번 브랜치는 **teacher가 고른 negative가 기존 체크포인트의 logit gradient에서 얼마나 큰 비중을 차지하는지** 확인한다. [고정 프로토콜](results/ninth_diagnosis/protocol.json) · [Eight 비교](results/eight_20261211/negative_weighting_comparison.json)
 
 - 기존 `fifth_clip_s24/checkpoint-last.pth` (seed 24, 1,000 updates)와 sixth 캡션 은행의 SHA-256을 검증한다. 내부 학습 8K의 기존 1,000배치에서 seed 24로 32개 배치를 비복원 추출한다(1,024쌍). 데이터 노출/순서 해시를 검증한다. 검증 1K 및 공식 1K-A는 사용하지 않는다.
-- 기존 32/4, 12프레임, FP32/TF32, 모델 구조와 증강을 유지하고 train mode의 dropout을 고정 seed로 실행한다. graph-less encode를 chunk 4로 수행하고 전체 배치에서 pooling과 cosine 행렬을 계산한다. **optimizer/backward/checkpoint 저장 없음**. 이 진단은 최종 가중치의 학습 배치 재관측이며 실제 초기~최종 학습 trajectory 재현은 아니다. 선택적으로 eval mode를 별도 출력에 기록한다.
+- 기존 batch 32, chunk 4, 12프레임, 모델 구조와 증강을 유지하고 train mode의 dropout을 고정 seed로 실행한다. CPU는 FP32로 forward하고, CUDA 선택 시 TF32를 활성화한다. 전체 배치의 pooling과 cosine 행렬을 계산한 후 logit gradient를 NumPy float64로 구한다. 기존 최종 가중치를 사용하며 optimizer 업데이트는 0회다.
 - 양방향 CLIP의 scaled-logit gradient는 `G=(softmax_row(Z)+softmax_col(Z)-2I)/(2B)`다. Eight의 cross-video 선택 규칙을 그대로 검증하고 선택 pair의 off-diagonal gradient mass 비율(행/열/대칭), 동일 ID 질량, student 최고 cross-video negative와의 중첩을 기록한다.
 - 같은 logits와 같은 mask로 weight 1/0.75/0.5/0.25/0.1/0(완전 제외)를 계산한다. 선택 pair gradient 감소, 나머지 negative 및 positive gradient 변화, 상대 L2 및 cosine을 기록한다. 0은 가설 진단이며 실제 학습 후보가 아니다.
 - Teacher 선택과 student-hard 미선택 후보를 각각 최대 40개씩 중복 제거 후 고정 추출한다. 질의·후보 영상 ID만 표시하는 블라인드 CSV를 만들고 모델 점수와 그룹은 별도 key에 저장한다. 사람이 원본 영상(가능하면 오디오 포함)을 확인한다. 판정 이후 두 그룹의 관련률 및 부분 oracle 제거의 gradient 변화를 계산한다. **선택 overlap은 오류 상관관계가 아니며** 사람 판정 전에는 teacher의 정확도를 결론내리지 않는다.
@@ -69,33 +69,84 @@ R@1/5/10은 42.8/68.2/77.9%였다. 기존 12장 τ=1보다 1위 적중이 15개 
 
 ~~~powershell
 $py = '..\xpool\.venv\Scripts\python.exe'
+$out = 'outputs/ninth_diagnosis_cpu'
+$env:CUDA_VISIBLE_DEVICES = '-1'
+$env:OMP_NUM_THREADS = '4'
+$env:MKL_NUM_THREADS = '4'
 & $py -m unittest discover -s tests -p test_ninth_diagnosis.py -v
+if ($LASTEXITCODE -ne 0) { throw 'Ninth tests failed' }
 & $py -m unittest discover -s tests -v
-& $py ninth_diagnosis.py capture
-& $py ninth_diagnosis.py analyze
-& $py ninth_diagnosis.py prepare-review
+if ($LASTEXITCODE -ne 0) { throw 'Regression tests failed' }
+& $py ninth_diagnosis.py capture --device cpu --out $out
+if ($LASTEXITCODE -ne 0) { throw 'Capture failed' }
+& $py ninth_diagnosis.py analyze --out $out
+if ($LASTEXITCODE -ne 0) { throw 'Analysis failed' }
+& $py ninth_diagnosis.py prepare-review --out $out
 ~~~
 
-CPU 테스트가 실패하면 중단하고 원인을 확인한다. GPU capture는 학습이 아니라 32배치 forward만 실행한다. GPU/데이터가 없으면 capture 단계에서 중단한다. `outputs/ninth_diagnosis/capture_manifest.json`에서 입력 해시, 모드, batch indices, peak allocated VRAM, optimizer_updates=0을 확인한다. `gradient_summary.json`의 수치와 batch별 분포를 읽는다.
+`capture_manifest.json`은 입력 해시, 실행 장치, precision, 배치 인덱스, 소요 시간과 optimizer 업데이트 수를 기록한다. `gradient_summary.json`에서 전체 수치와 배치별 분포를 확인한다. 같은 PowerShell 세션에서 CUDA를 사용하려면 기존 `CUDA_VISIBLE_DEVICES` 값으로 복원한다.
 
 선택적 dropout 비활성 비교는 별도 디렉터리에 실행한다.
 
 ~~~powershell
-& $py ninth_diagnosis.py capture --mode eval --out outputs/ninth_eval
-& $py ninth_diagnosis.py analyze --out outputs/ninth_eval
+& $py ninth_diagnosis.py capture --device cpu --mode eval --out outputs/ninth_eval_cpu
+& $py ninth_diagnosis.py analyze --out outputs/ninth_eval_cpu
 ~~~
 
-`outputs/ninth_diagnosis/blind_review.csv`의 item_id/query/candidate_video_id를 유지하고 judgement에 relevant / irrelevant / uncertain을 기록한다. 후보 ID로 `data/MSRVTT/vids/<id>.mp4` 또는 기존 sibling xpool 영상 경로의 원본을 재생한다. 판정 완료 전에는 `review_key.json` 및 capture/gradient 결과를 판정자에게 보여주지 않는다.
+`$out/blind_review.csv`의 item_id/query/candidate_video_id를 유지하고 judgement에 relevant / irrelevant / uncertain을 기록한다. 후보 ID로 `data/MSRVTT/vids/<id>.mp4` 또는 기존 sibling xpool 영상 경로의 원본을 재생한다. 판정 완료 전에는 `review_key.json` 및 capture/gradient 결과를 판정자에게 보여주지 않는다.
 
 ~~~powershell
-& $py ninth_diagnosis.py score-review
+& $py ninth_diagnosis.py score-review --out $out
 ~~~
 
 `review_summary.json`은 판정 가능한 표본의 그룹별 관련률과 불확실 수, 확인된 관련 쌍만 제외했을 때의 logit-gradient 변화량을 낸다. 이 부분 oracle은 해당 표본의 개입 효과를 기술할 뿐 전체 False Negative precision이나 실제 retrieval 개선을 입증하지 않는다.
 
 ### 판단 및 중단
 
-선택 gradient mass가 작으면 가중치를 강화하기 전에 대상 선정이 적절한지 판단한다. 질량이 크지만 0.75의 상대 L2가 작으면 보정 강도의 효과를 검토한다. 질량과 개입량이 충분하지만 사람이 선택 후보를 자주 비관련으로 판단하면 teacher 오류 가능성을 검토한다. 이는 가설 해석이며 자동 채택/새 학습으로 이어지지 않는다. 결과를 얻은 뒤 검토하고 별도 프로토콜을 승인받기 전에는 Sigmoid/PU loss와 새 GPU 학습을 실행하지 않는다. **본 브랜치의 테스트 및 실제 측정은 아직 미실행이다.**
+선택 gradient mass가 작으면 대상 선정과 보정 강도의 효과를 함께 검토한다. 사람 판정으로 teacher 후보의 관련성을 확인한다. 수치 해석의 범위는 고정 체크포인트와 표본 학습 배치다.
+
+### CPU FP32 진단 결과 (12/12)
+
+32개 학습 배치(1,024쌍)를 17분 12초에 처리했다. 다섯 개 진단 테스트와 54개 전체 회귀 테스트가 통과했다. 체크포인트, 캡션 은행, 데이터 노출 및 순서 해시가 사전 기록과 일치했다. [실측 요약](results/ninth_diagnosis/cpu_fp32_summary.json)
+
+Teacher는 다른 영상의 negative 31,742쌍 중 260쌍(0.82%)을 골랐다. 선택된 쌍은 전체 off-diagonal logit gradient 질량의 12.67%를 차지했다. 방향별 비중은 text-to-video 14.22%, video-to-text 11.11%였고 배치별 대칭 비중은 0.27~30.80%였다. Teacher가 고른 쌍 중 62개(23.85%)가 student의 해당 행 최대 cross-video negative와 겹쳤다.
+
+| 분모 가중치 | 선택 쌍 gradient 질량 감소 | 전체 gradient 평균 상대 L2 변화 | 전체 gradient 평균 cosine |
+| --- | ---: | ---: | ---: |
+| 1.00 | 0.00% | 0.00% | 1.00000 |
+| 0.75 | 11.74% | 2.89% | 0.99956 |
+| 0.50 | 26.68% | 6.67% | 0.99755 |
+| 0.25 | 48.02% | 12.27% | 0.99120 |
+| 0.10 | 68.76% | 17.99% | 0.97988 |
+| 0.00 | 100.00% | 27.61% | 0.94641 |
+
+가중치 0.75에서 선택 쌍의 gradient 질량은 11.74% 줄었고, 미선택 negative 질량은 0.69% 늘었다. 정답 gradient의 절댓값 합은 0.88% 줄었다. 이 수치는 표본 학습 배치에서 최종 체크포인트에 가중치만 바꿔 적용한 민감도다. 후보의 관련성은 teacher 선택과 student-hard 미선택에서 각각 40건을 뽑아 판정했다.
+
+### 블라인드 AI 예비 판정 (12/12)
+
+단일 AI가 질의와 원본 영상의 프레임 8장을 보고 판정했다. 짧은 동작이 중요한 일부 항목은 추가 프레임을 확인했다. 판정 확정 후 그룹을 공개했다. 판정 가능 항목은 두 그룹 모두 34/40건(85%)이었다. [판정 규칙과 집계](results/ninth_diagnosis/ai_blind_review_summary.json)
+
+| 그룹 | 관련 | 비관련 | 판정 불가 | 판정 가능 표본의 관련률 |
+| --- | ---: | ---: | ---: | ---: |
+| Teacher 선택 | 9 | 25 | 6 | 26.5% |
+| Student-hard 미선택 | 8 | 26 | 6 | 23.5% |
+
+판정 가능 표본의 관련률 차이는 +2.9%p(1건)였다. 판정 불가 12건의 가능한 배정을 모두 고려하면 40건씩의 관련률 차이는 −12.5~+17.5%p 범위다. 이 표본에서는 teacher가 관련 영상을 더 잘 골랐다는 근거가 약했다. 전체 판정은 영상 프레임을 근거로 했으므로 음성에 의존하는 질의에는 한계가 있다.
+
+관련으로 판정된 17쌍을 제외하는 부분 oracle에서는 그 쌍이 기준 negative logit gradient 질량의 1.13%를 차지했고 배치별 평균 상대 L2 변화는 3.56%였다. Teacher 선택 9쌍만 제외했을 때는 2.18%, student-hard 미선택 8쌍만 제외했을 때는 1.50%였다. 이 변화량은 32개 표본 배치와 기존 체크포인트에서 계산했다.
+
+### 독립 사람 블라인드 판정
+
+사용자가 제출한 CSV의 80건을 원래 표본의 질의·후보 영상과 대조하고 같은 CPU capture로 채점했다. 사람 판정은 79/80건에서 관련 여부를 확정했다. 관련으로 분류한 건수는 사람 32건, AI 예비 판정 17건이었다. 두 판정자가 모두 확정한 67건 가운데 55건(82.1%)에서 관련 여부가 일치했다. [사람 판정 집계](results/ninth_diagnosis/human_blind_review_summary.json)
+
+| 그룹 | 관련 | 비관련 | 판정 불가 | 판정 가능 표본의 관련률 |
+| --- | ---: | ---: | ---: | ---: |
+| Teacher 선택 | 17 | 23 | 0 | 42.5% |
+| Student-hard 미선택 | 15 | 24 | 1 | 38.5% |
+
+관련률 차이는 +4.0%p다. 판정 불가 1건을 관련 또는 비관련으로 배정하면 전체 표본의 차이는 +2.5~+5.0%p다. Teacher가 놓친 student-hard 표본에서도 15건이 관련으로 판정됐다. 이 단일 판정 표본에서 현재 teacher의 후보 선택 우위를 뒷받침하는 차이는 작았다.
+
+사람이 관련으로 판정한 32쌍은 기준 negative logit gradient 질량의 1.82%를 차지했다. 이 쌍을 제외했을 때 전체 gradient의 배치별 평균 상대 L2 변화는 4.81%였다. Teacher 선택군의 관련 쌍만 제외하면 2.45%, student-hard 미선택군의 관련 쌍만 제외하면 3.06%였다. 실측 범위는 고정 체크포인트와 32개 학습 배치다.
 
 ## Eight 파일럿 · Hubness 보정과 negative weighting
 

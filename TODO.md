@@ -17,18 +17,19 @@
 - [x] [후보별 적응형 규칙](results/eleven/adaptive_protocol.json)의 전체 후보 처리, 동점, 순열, 질의 독립성, 고정 온도 셀과의 일치 검사를 추가했다. 12월 13일 CPU 전체 회귀 검사 69개를 통과했다.
 - [x] 동일한 내부 1K에서 적응형 온도 평가를 완료했다. R@1은 43.7%에서 42.3%로 낮아져 기존 τ=1을 유지한다. 추가 학습과 공식 평가는 진행하지 않았다. [평가 결과](results/eleven/adaptive_20261213_092542_554181.json)
 
-## Ninth · 학습 신호 진단 (신규, 학습 없음)
+## Ninth · 고정 체크포인트 학습 신호 진단
 
 - [x] eight 기준 브랜치 분기, 독립 진단 스크립트와 사전 프로토콜 작성.
-- [x] CPU 단위 테스트 코드 작성(수식/자동미분 일치, 선택 규칙, 0·1 가중치, 수치 안정성). 실행은 미완료.
-- [ ] 로컬 Windows/PyTorch 1.8.1 환경에서 ninth 전용 CPU 테스트 및 전체 회귀 테스트 실행; 명령, exit code와 결과 저장.
-- [ ] 기존 fifth 체크포인트/캡션 은행 SHA-256 및 기존 학습 순서 검증. 32개 고정 배치 capture; optimizer update 0, finite scores, peak memory 기록.
-- [ ] CPU analyze: 선택 negative 질량, 양방향 질량, student-hard overlap, weight별 상대 L2/cosine 및 나머지 gradient 변화를 표로 정리. 원본 로그 보존.
-- [ ] 블라인드 표본을 만들어 원본 영상으로 관련/비관련/판정 불가 기록. 두 그룹의 판정 coverage 및 관련률, 부분 oracle gradient 변화 비교. 시간이 부족하면 미완료로 명시.
-- [ ] 결과를 results/ninth_diagnosis/의 별도 실제 측정 JSON 및 README에 반영. 고정 체크포인트 진단과 학습 trajectory/파라미터 gradient/최종 R@1을 구분한다.
-- [ ] 위 결과를 보고 다음 실험 필요성을 결정. 새로운 loss, weight 선택 또는 본 학습은 이번 브랜치에서 자동으로 시작하지 않는다.
+- [x] CUDA를 숨긴 Windows/PyTorch 1.8.1 환경에서 ninth 전용 5개, 전체 회귀 테스트 54개 통과. 명령과 종료 코드를 저장했다.
+- [x] 체크포인트, 캡션 은행, 학습 순서·노출 해시를 검증하고 CPU FP32로 32개 배치(1,024쌍)를 처리했다. 모든 점수는 유한했고 optimizer 업데이트는 0회였다.
+- [x] CPU analyze를 완료했다. 선택 쌍은 전체 negative logit gradient 질량의 12.67%였고, 가중치 0.75의 전체 gradient 평균 상대 L2 변화는 2.89%였다.
+- [x] 두 그룹 각각 40건의 블라인드 표본을 만들었다.
+- [x] 블라인드 AI 예비 판정 80건 완료. 관련률은 teacher 26.5%, student-hard 미선택 23.5%였고, 관련 17쌍 제외 시 전체 gradient 평균 상대 L2는 3.56% 변했다. [AI 판정 결과](results/ninth_diagnosis/ai_blind_review_summary.json)
+- [x] 독립 사람 블라인드 판정 80건을 검증하고 채점했다. 관련률은 teacher 선택 42.5%, student-hard 미선택 38.5%였고, 관련 32쌍 제외 시 전체 gradient 평균 상대 L2는 4.81% 변했다. [사람 판정 결과](results/ninth_diagnosis/human_blind_review_summary.json)
+- [x] 실측 JSON과 README에 CPU 실행 조건, 소요 시간, 가중치별 민감도를 기록했다. [실측 요약](results/ninth_diagnosis/cpu_fp32_summary.json)
+- [x] 사람 판정에서 teacher 선택군의 우위는 +4.0%p였다. 이 결과를 표본 진단으로 기록하고, 현재 teacher의 가중치 확대나 새 학습은 보류한다.
 
-[실행 지침](README.md#ninth--gradient-level-diagnosis-준비-미실행) · [사전 프로토콜](results/ninth_diagnosis/protocol.json)
+[실행 지침](README.md#ninth--gradient-level-diagnosis) · [사전 프로토콜](results/ninth_diagnosis/protocol.json)
 
 
 ## Eight · 내부 단기 검증 (12/11)

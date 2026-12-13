@@ -5,6 +5,7 @@ import hashlib
 import json
 import random
 from pathlib import Path
+from time import perf_counter
 from types import SimpleNamespace
 
 import numpy as np
@@ -84,7 +85,7 @@ def batch_stats(logits, selected, ids):
     return result
 
 
-def capture(out, mode):
+def capture(out, mode, device_type='cuda'):
     import torch
     from torch.utils.data.dataloader import default_collate
     from transformers import CLIPTokenizer
@@ -98,13 +99,18 @@ def capture(out, mode):
     from run_training_session import default_asset
     from sixth_pilot import BANK
 
+    started = perf_counter()
+    device = torch.device('cuda:0' if device_type == 'cuda' else device_type)
+    use_cuda = device.type == 'cuda'
+    if use_cuda and not torch.cuda.is_available():
+        raise RuntimeError('CUDA is unavailable. Use --device cpu for FP32 capture.')
     spec = json.loads(PROTOCOL.read_text(encoding='utf-8'))
     checkpoint_path = ROOT / 'outputs/fifth_clip_s24/checkpoint-last.pth'
-    if not torch.cuda.is_available():
-        raise RuntimeError('CUDA is required for real-batch capture')
-    if file_sha256(BANK) != spec['caption_bank_sha256']:
+    caption_bank_sha256 = file_sha256(BANK)
+    checkpoint_sha256 = file_sha256(checkpoint_path)
+    if caption_bank_sha256 != spec['caption_bank_sha256']:
         raise ValueError('Caption bank hash differs from eight protocol')
-    if file_sha256(checkpoint_path) != spec['checkpoint_sha256']:
+    if checkpoint_sha256 != spec['checkpoint_sha256']:
         raise ValueError('Baseline checkpoint hash differs from published fifth record')
     checkpoint = torch.load(checkpoint_path, map_location='cpu')
     settings = checkpoint['training_settings']
@@ -119,14 +125,15 @@ def capture(out, mode):
         video_sample_type='uniform', loss='negative_weighting', soft_target_features=str(BANK),
         huggingface=True, clip_model_path=str(default_asset('openai/clip-vit-base-patch32')),
         arch='clip_transformer', embed_dim=512, num_mha_heads=1, transformer_dropout=0.3)
-    torch.manual_seed(24)
-    torch.cuda.manual_seed_all(24)
+    torch.default_generator.manual_seed(24)
     random.seed(24)
     np.random.seed(24)
-    torch.backends.cuda.matmul.allow_tf32 = True
-    torch.backends.cudnn.allow_tf32 = True
-    torch.backends.cudnn.deterministic = True
-    torch.backends.cudnn.benchmark = False
+    if use_cuda:
+        torch.cuda.manual_seed_all(24)
+        torch.backends.cuda.matmul.allow_tf32 = True
+        torch.backends.cudnn.allow_tf32 = True
+        torch.backends.cudnn.deterministic = True
+        torch.backends.cudnn.benchmark = False
     loader = DataFactory.get_data_loader(cfg, 'train')
     order = loader.batch_sampler.order.tolist()
     order_hash = hashlib.sha256(json.dumps(order).encode()).hexdigest()
@@ -137,18 +144,20 @@ def capture(out, mode):
             or loader.batch_sampler.total_batches != 1000):
         raise ValueError('Pilot order or exposure mismatch')
     batches = list(loader.batch_sampler)
-    indices = sorted(np.random.default_rng(24).choice(len(batches), size=32, replace=False).tolist())
+    indices = sorted(np.random.default_rng(spec['seed']).choice(
+        len(batches), size=spec['sampled_batches'], replace=False).tolist())
     model = ModelFactory.get_model(cfg)
     model.load_state_dict(checkpoint['state_dict'], strict=True)
     del checkpoint
-    device = torch.device('cuda:0')
     model.to(device)
     model.train(mode == 'train')
     tokenizer = CLIPTokenizer.from_pretrained(cfg.clip_model_path)
     rule = ConfidenceNegativeCLIPLoss()
     rows = []
+    print(f'Capturing {len(indices)} batches on {device}', flush=True)
     with torch.no_grad():
-        for index in indices:
+        for number, index in enumerate(indices, start=1):
+            batch_started = perf_counter()
             data = default_collate([loader.dataset[key] for key in batches[index]])
             captions = list(data['text'])
             data['text'] = tokenizer(captions, return_tensors='pt', padding=True, truncation=True)
@@ -161,10 +170,14 @@ def capture(out, mode):
             ids = np.asarray(data['video_id'], dtype=str)
             r = teacher.cpu().numpy()
             mask = selected.cpu().numpy()
+            scores = sims.cpu().numpy()
+            if not np.isfinite(scores).all() or not np.isfinite(r).all():
+                raise ValueError(f'Non-finite scores in batch {index}')
             if not np.array_equal(mask, select(r, ids)):
                 raise ValueError('Teacher selection disagrees with eight implementation')
-            rows.append((sims.cpu().numpy(), r, mask, ids, captions))
-            print('captured batch', index, flush=True)
+            rows.append((scores, r, mask, ids, captions))
+            elapsed = perf_counter() - batch_started
+            print(f'Captured {number}/{len(indices)} (batch {index}, {elapsed:.1f}s)', flush=True)
     scale = float(model.clip.logit_scale.exp())
     out.mkdir(parents=True, exist_ok=False)
     with (out / 'capture.npz').open('xb') as f:
@@ -172,16 +185,20 @@ def capture(out, mode):
             relevance=np.stack([r[1] for r in rows]), selected=np.stack([r[2] for r in rows]),
             video_ids=np.stack([r[3] for r in rows]), captions=np.asarray([r[4] for r in rows], dtype=str),
             batch_indices=np.asarray(indices), logit_scale=np.asarray(scale))
-    write_json(out / 'capture_manifest.json', dict(checkpoint_sha256=file_sha256(checkpoint_path),
-        caption_bank_sha256=file_sha256(BANK), mode=mode, seed=24, batch_indices=indices,
+    write_json(out / 'capture_manifest.json', dict(checkpoint_sha256=checkpoint_sha256,
+        caption_bank_sha256=caption_bank_sha256, mode=mode, seed=spec['seed'], batch_indices=indices,
         batch_count=len(rows), logit_scale=scale, order_sha256=order_hash,
         exposure_sha256=exposure.hexdigest(), torch_version=str(torch.__version__),
-        peak_allocated_mib=torch.cuda.max_memory_allocated()/2**20,
+        device=str(device), model_dtype=str(next(model.parameters()).dtype),
+        tf32_matmul=torch.backends.cuda.matmul.allow_tf32 if use_cuda else False,
+        tf32_cudnn=torch.backends.cudnn.allow_tf32 if use_cuda else False,
+        torch_num_threads=torch.get_num_threads(), wall_time_seconds=round(perf_counter() - started, 3),
+        peak_allocated_mib=torch.cuda.max_memory_allocated(device)/2**20 if use_cuda else None,
         optimizer_updates=0, scope='fixed final checkpoint on sampled original training batches'))
 
 
 def write_json(path, value):
-    with path.open('x', encoding='utf-8') as f:
+    with path.open('x', encoding='utf-8', newline='\n') as f:
         json.dump(value, f, ensure_ascii=False, indent=2, allow_nan=False)
         f.write('\n')
 
@@ -310,13 +327,15 @@ def main():
     parser.add_argument('action',choices=['capture','analyze','prepare-review','score-review'])
     parser.add_argument('--out',type=Path,default=DEFAULT_OUT)
     parser.add_argument('--mode',choices=['train','eval'],default='train')
+    parser.add_argument('--device', choices=['cuda', 'cpu'], default='cuda',
+                        help='Device used by capture (default: cuda)')
     args=parser.parse_args()
     if Path.cwd()!=ROOT:
         parser.error('Run from repository root')
     if args.action=='capture':
         if args.out.exists():
             parser.error('Output directory exists; choose a new --out')
-        capture(args.out,args.mode)
+        capture(args.out, args.mode, args.device)
     else:
         {'analyze':analyze,'prepare-review':prepare_review,'score-review':score_review}[args.action](args.out)
 
