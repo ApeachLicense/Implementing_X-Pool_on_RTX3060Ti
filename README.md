@@ -18,6 +18,7 @@ RTX 3060 Ti 8GiB에서 X-Pool의 공식 평가 재현, 시간 제한 학습과 �
 
 기존 9K 배치 4 학습의 누적 시간은 약 **21시간 55분**, 장치 전체 VRAM 최대 사용량은 **6.59GiB**였으며 메모리 오류는 관측되지 않았습니다. 별도 margin 파일럿의 학습·검증 프로세스 시간 합은 약 **1시간 51분**입니다.
 
+- [Final Report (PDF)](ComputerVision_FinalReport.pdf) · [Progress Report](ComputerVision_ProgressReport.pdf) · [Proposal](ComputerVision_Proposal.pdf)
 - [상세 실험 보고서와 다음 실험 계획](report.md)
 - [체크포인트·질의별 후속 분석](results/checkpoint_analysis_20261109/README.md)
 - [Margin 0.02 대조 실험](results/margin_pilot_20261109/README.md)
