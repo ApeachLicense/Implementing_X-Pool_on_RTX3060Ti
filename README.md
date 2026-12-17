@@ -2,7 +2,7 @@
 
 [English](README_EN.md)
 
-Computer Vision 수업의 Term Project(Assignment 2)를 수행하기 위한 저장소입니다. Text-to-video retrieval 모델인 [X-Pool](https://arxiv.org/abs/2203.15086)(CVPR 2022)을 VRAM 8 GiB의 RTX 3060 Ti 한 장에서 재현하고, 성능을 끌어올리기 위한 실험을 진행했습니다. 실험 단계마다 브랜치를 나누어 코드와 결과 기록을 남겼습니다.
+Computer Vision - Term Project 수행 저장소입니다. Text-to-video retrieval 모델인 [X-Pool](https://arxiv.org/abs/2203.15086)(CVPR 2022)을 VRAM 8 GiB의 RTX 3060 Ti 한 장에서 재현하고, 성능을 끌어올리기 위한 실험을 진행했습니다. 실험 단계마다 브랜치를 나누어 코드와 결과 기록을 남겼습니다.
 
 ## 보고서
 
