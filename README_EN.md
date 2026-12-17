@@ -21,7 +21,7 @@ MSR-VTT 1K-A, text-to-video. All of our own runs disable test-set evaluation dur
 | Gradient accumulation (Accum-32) | 32 | 43.1% / 44.0% |
 | **GradCache-32 (final baseline)** | 32 | **45.4% / 46.1%** |
 
-Under matched updates, GradCache-32 improved R@1 by 2.2 percentage points on average over Accum-32 and narrowed the gap to the official weights from 7.0 to 0.8–1.5 points. We then tested changes to the loss function, batch composition and size, evaluation protocol, and inference settings aimed at the one-to-many problem, each under controlled conditions. None of them significantly outperformed its matched control. Section 7 of the Final Report analyses the causes and compares our approach with later work.
+Under matched updates, GradCache-32 improved R@1 by 2.2 percentage points on average over Accum-32 and narrowed the gap to the official weights from 7.0 to 0.8–1.5 points. We then tested changes to the loss function, batch composition and size, evaluation protocol, and inference settings aimed at the one-to-many problem, each under controlled conditions. None of them significantly outperformed its matched control. Section 7 of the Final Report analyses the causes and compares our approach with later work. A per-query comparison of GradCache-32 against the batch-4 baseline and the qualitative results (Figure 13) are in [`results/qualitative_20261217/`](results/qualitative_20261217/).
 
 ## Experiments by branch
 

@@ -1,0 +1,29 @@
+{
+  "recall_gradcache32": {
+    "s24": [
+      45.4,
+      72.5,
+      81.6
+    ],
+    "s25": [
+      46.1,
+      72.9,
+      82.0
+    ]
+  },
+  "batch4_R1": 39.900000000000006,
+  "batch4_miss_gradcache_both_hit": 89,
+  "batch4_rank_of_those": {
+    "2-5": 74,
+    "6-10": 11,
+    ">10": 4
+  },
+  "batch4_hit_gradcache_both_miss": 39,
+  "figure_cases": [
+    242,
+    986,
+    561,
+    554,
+    839
+  ]
+}
